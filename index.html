@@ -40,20 +40,41 @@
     </div>
 
     <div class="max-w-7xl mx-auto px-4 pb-3 flex flex-wrap items-center gap-2">
-      <input
-        id="opdSearch"
-        type="text"
-        placeholder="Cari Perangkat Daerah..."
-        oninput="filterOpdList()"
-        class="w-full sm:w-72 px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-      />
-      <select
-        id="opdSelect"
-        onchange="selectPerangkatDaerah(this.value)"
-        class="w-full sm:w-96 px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-      >
-        <option value="__ALL__">Semua Perangkat Daerah (Kabupaten)</option>
-      </select>
+      <!-- Combobox Pencarian & Dropdown Tunggal (Kabupaten Purwakarta + 47 Perangkat Daerah) -->
+      <div class="relative w-full sm:w-[28rem]" id="opdComboboxWrap">
+        <div class="relative flex items-center">
+          <input
+            id="opdCombobox"
+            type="text"
+            autocomplete="off"
+            value="Kabupaten Purwakarta"
+            placeholder="Ketik atau pilih Perangkat Daerah..."
+            onfocus="openOpdDropdown()"
+            oninput="handleOpdInput()"
+            onkeydown="handleOpdKeydown(event)"
+            class="w-full pr-14 pl-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <button
+            type="button"
+            title="Reset ke Kabupaten Purwakarta"
+            onclick="resetOpdToKabupaten()"
+            class="absolute right-7 text-slate-400 hover:text-slate-700 text-xs px-1"
+          >×</button>
+          <button
+            type="button"
+            title="Buka daftar Perangkat Daerah"
+            onclick="toggleOpdDropdown()"
+            class="absolute right-2 text-slate-500 hover:text-slate-800 text-xs px-1"
+          >▾</button>
+        </div>
+
+        <ul
+          id="opdDropdown"
+          role="listbox"
+          class="hidden absolute left-0 right-0 mt-1 max-h-72 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg z-40 py-1 text-sm"
+        ></ul>
+      </div>
+
       <span id="statusBanner" class="text-xs text-slate-500 ml-auto">Memuat data...</span>
     </div>
   </header>
@@ -270,14 +291,17 @@
   <script>
     const APPS_SCRIPT_URL = '/api/gas';
     const CIRCUMFERENCE = 2 * Math.PI * 48;
+    const DEFAULT_OPD = 'Kabupaten Purwakarta';
 
     const state = {
       triwulan: 'TW I',
-      selectedOpd: '__ALL__',
+      selectedOpd: DEFAULT_OPD,
       activeTab: 'iku',
       isAdmin: false,
       adminToken: '',
-      masterOpd: [],
+      masterOpd: [DEFAULT_OPD],
+      filteredOpd: [DEFAULT_OPD],
+      highlightedOpdIndex: 0,
       progKeu: [],
       ikuRows: [],
       ikdRows: [],
@@ -351,21 +375,118 @@
       renderDetailTab();
     }
 
-    function filterOpdList() {
-      const q = document.getElementById('opdSearch').value.toLowerCase().trim();
-      const select = document.getElementById('opdSelect');
-      const filtered = state.masterOpd.filter((name) => name.toLowerCase().includes(q));
-      select.innerHTML = '<option value="__ALL__">Semua Perangkat Daerah (Kabupaten)</option>' +
-        filtered.map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
-      if (state.selectedOpd !== '__ALL__' && filtered.includes(state.selectedOpd)) {
-        select.value = state.selectedOpd;
+    function buildOpdList(rawList) {
+      const seen = new Set();
+      const list = [];
+
+      const pushUnique = (name) => {
+        const clean = String(name ?? '').replace(/\s+/g, ' ').trim();
+        if (!clean) return;
+        if (/^semua\s+perangkat\s+daerah/i.test(clean)) return;
+        const key = normName(clean);
+        if (seen.has(key)) return;
+        seen.add(key);
+        list.push(clean);
+      };
+
+      pushUnique(DEFAULT_OPD);
+      (rawList || []).forEach(pushUnique);
+
+      // Batasi maksimal 48 entri: Kabupaten Purwakarta + 47 Perangkat Daerah
+      const opdOnly = list.filter((n) => normName(n) !== normName(DEFAULT_OPD)).slice(0, 47);
+      return [DEFAULT_OPD, ...opdOnly];
+    }
+
+    function renderOpdDropdown() {
+      const dd = document.getElementById('opdDropdown');
+      if (!state.filteredOpd.length) {
+        dd.innerHTML = '<li class="px-3 py-2 text-xs text-slate-400">Tidak ada Perangkat Daerah yang cocok.</li>';
+        return;
+      }
+
+      dd.innerHTML = state.filteredOpd.map((name, idx) => {
+        const isSelected = normName(name) === normName(state.selectedOpd);
+        const isActive = idx === state.highlightedOpdIndex;
+        const cls = isActive
+          ? 'bg-blue-600 text-white font-semibold'
+          : isSelected
+            ? 'bg-blue-50 text-blue-700 font-semibold'
+            : 'text-slate-700 hover:bg-slate-100';
+        return `
+          <li
+            role="option"
+            aria-selected="${isSelected}"
+            onmousedown="selectPerangkatDaerah('${escapeHtml(name).replace(/'/g, "\\'")}')"
+            class="px-3 py-2 cursor-pointer truncate ${cls}"
+          >${escapeHtml(name)}</li>
+        `;
+      }).join('');
+    }
+
+    function openOpdDropdown() {
+      state.filteredOpd = [...state.masterOpd];
+      const curIdx = state.filteredOpd.findIndex((n) => normName(n) === normName(state.selectedOpd));
+      state.highlightedOpdIndex = curIdx >= 0 ? curIdx : 0;
+      renderOpdDropdown();
+      document.getElementById('opdDropdown').classList.remove('hidden');
+    }
+
+    function closeOpdDropdown() {
+      document.getElementById('opdDropdown').classList.add('hidden');
+    }
+
+    function toggleOpdDropdown() {
+      const dd = document.getElementById('opdDropdown');
+      if (dd.classList.contains('hidden')) openOpdDropdown();
+      else closeOpdDropdown();
+    }
+
+    function handleOpdInput() {
+      const q = normName(document.getElementById('opdCombobox').value);
+      state.filteredOpd = q
+        ? state.masterOpd.filter((name) => normName(name).includes(q))
+        : [...state.masterOpd];
+      state.highlightedOpdIndex = 0;
+      renderOpdDropdown();
+      document.getElementById('opdDropdown').classList.remove('hidden');
+    }
+
+    function handleOpdKeydown(e) {
+      const dd = document.getElementById('opdDropdown');
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        dd.classList.remove('hidden');
+        state.highlightedOpdIndex = Math.min(state.filteredOpd.length - 1, state.highlightedOpdIndex + 1);
+        renderOpdDropdown();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        state.highlightedOpdIndex = Math.max(0, state.highlightedOpdIndex - 1);
+        renderOpdDropdown();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const chosen = state.filteredOpd[state.highlightedOpdIndex];
+        if (chosen) selectPerangkatDaerah(chosen);
+      } else if (e.key === 'Escape') {
+        closeOpdDropdown();
       }
     }
 
+    function resetOpdToKabupaten() {
+      selectPerangkatDaerah(DEFAULT_OPD);
+    }
+
     function selectPerangkatDaerah(value) {
-      state.selectedOpd = value || '__ALL__';
+      const matched = state.masterOpd.find((n) => normName(n) === normName(value)) || DEFAULT_OPD;
+      state.selectedOpd = matched;
+      document.getElementById('opdCombobox').value = matched;
+      closeOpdDropdown();
       renderDashboard();
     }
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('opdComboboxWrap');
+      if (wrap && !wrap.contains(e.target)) closeOpdDropdown();
+    });
 
     function setRing(elId, pct) {
       const el = document.getElementById(elId);
@@ -403,7 +524,7 @@
       const headEl = document.getElementById('detailTableHead');
       const bodyEl = document.getElementById('detailTableBody');
 
-      const matchOpd = (opd) => state.selectedOpd === '__ALL__' || normName(opd) === normName(state.selectedOpd);
+      const matchOpd = (opd) => normName(opd) === normName(state.selectedOpd);
 
       if (state.activeTab === 'iku' || state.activeTab === 'ikd') {
         const isIku = state.activeTab === 'iku';
@@ -440,7 +561,7 @@
             <td class="py-2.5 px-4">${escapeHtml(r.realisasi)}</td>
             <td class="py-2.5 px-4 font-semibold">${escapeHtml(r.capaian)}</td>
           </tr>
-        `).join('') || `<tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada data ${isIku ? 'IKU' : 'IKD'} untuk filter ini.</td></tr>`;
+        `).join('') || `<tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada data ${isIku ? 'IKU' : 'IKD'} untuk ${escapeHtml(state.selectedOpd)}.</td></tr>`;
         return;
       }
 
@@ -514,10 +635,7 @@
     }
 
     function renderDashboard() {
-      const scopeRows = state.selectedOpd === '__ALL__'
-        ? state.progKeu
-        : state.progKeu.filter((r) => normName(r.perangkat_daerah) === normName(state.selectedOpd));
-
+      const scopeRows = state.progKeu.filter((r) => normName(r.perangkat_daerah) === normName(state.selectedOpd));
       const twRows = scopeRows.filter((r) => r.triwulan === state.triwulan);
 
       const pagu = twRows.reduce((a, r) => a + toNum(r.pagu), 0);
@@ -535,7 +653,9 @@
       setRing('keuRing', keuPct);
       renderTrendBars(scopeRows);
 
-      const rankSource = state.progKeu.filter((r) => r.triwulan === state.triwulan && r.perangkat_daerah);
+      const rankSource = state.progKeu.filter(
+        (r) => r.triwulan === state.triwulan && r.perangkat_daerah && normName(r.perangkat_daerah) !== normName(DEFAULT_OPD)
+      );
       const byOpd = new Map();
       rankSource.forEach((r) => {
         const cur = byOpd.get(r.perangkat_daerah) || { sum: 0, count: 0 };
@@ -615,7 +735,7 @@
     }
 
     function openIkuModal() {
-      document.getElementById('ikuOpd').value = state.selectedOpd === '__ALL__' ? '' : state.selectedOpd;
+      document.getElementById('ikuOpd').value = state.selectedOpd;
       const m = document.getElementById('ikuModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
@@ -692,7 +812,6 @@
           if (
             s === 'INDIKATOR' ||
             s === 'PERANGKAT DAERAH' ||
-            s === 'KABUPATEN PURWAKARTA' ||
             s === 'INDIKATOR KINERJA UTAMA' ||
             s === 'INDIKATOR KINERJA DAERAH' ||
             s.startsWith('ASPEK ') ||
@@ -705,11 +824,17 @@
           return false;
         };
 
-        state.masterOpd = Array.from(new Set(
-          (data.masterOpd || [])
-            .map((item) => typeof item === 'string' ? item.trim() : String(pickField(item, ['perangkat_daerah', 'Perangkat Daerah'])).trim())
-            .filter(Boolean)
-        ));
+        const rawMaster = (data.masterOpd || []).map((item) =>
+          typeof item === 'string'
+            ? item.trim()
+            : String(pickField(item, ['perangkat_daerah', 'Perangkat Daerah'])).trim()
+        );
+        state.masterOpd = buildOpdList(rawMaster);
+        state.filteredOpd = [...state.masterOpd];
+        if (!state.masterOpd.some((n) => normName(n) === normName(state.selectedOpd))) {
+          state.selectedOpd = DEFAULT_OPD;
+        }
+        document.getElementById('opdCombobox').value = state.selectedOpd;
 
         let lastOpd = '';
         let lastTriwulan = '';
@@ -740,7 +865,6 @@
           })
           .filter((r) => r._hasPayload && (r.perangkat_daerah || r.program));
 
-        // Baris pembatas / Perangkat Daerah kosong tidak didefinisikan sebagai indikator
         const parsedIku = (data.ikuIkd || [])
           .map((r) => {
             const opd = String(pickField(r, [
@@ -778,9 +902,8 @@
         state.ikuRows = parsedIku.filter((r) => r.jenis === 'IKU');
         state.ikdRows = parsedIku.filter((r) => r.jenis === 'IKD');
 
-        filterOpdList();
         renderDashboard();
-        banner.textContent = `Terhubung (${state.progKeu.length} Prog-Keu, ${state.ikuRows.length} IKU, ${state.ikdRows.length} IKD)`;
+        banner.textContent = `Terhubung (${state.masterOpd.length} Entitas, ${state.progKeu.length} Prog-Keu, ${state.ikuRows.length} IKU, ${state.ikdRows.length} IKD)`;
       } catch (err) {
         banner.textContent = 'Gagal memuat data: ' + err.message;
         renderDashboard();

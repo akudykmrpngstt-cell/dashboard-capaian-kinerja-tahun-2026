@@ -9,6 +9,8 @@
   <style>
     body { background-color: #f8fafc; color: #0f172a; }
     .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+    .tab-btn-active { color: #1d4ed8; border-bottom: 2px solid #1d4ed8; font-weight: 700; }
+    .tab-btn-idle { color: #64748b; border-bottom: 2px solid transparent; font-weight: 600; }
   </style>
 </head>
 <body class="min-h-screen">
@@ -57,6 +59,7 @@
   </header>
 
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <!-- Ringkasan KPI & Ranking -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
       <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-5">
         <section class="card p-5 flex flex-col justify-between">
@@ -144,6 +147,7 @@
       </aside>
     </div>
 
+    <!-- Panel Admin Unggah Massal -->
     <section id="adminUploadPanel" class="card p-5 hidden">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
@@ -158,30 +162,65 @@
       </button>
     </section>
 
-    <section class="card p-5">
-      <h2 class="text-sm font-bold text-slate-800 mb-3">Rekap IKU &amp; IKD</h2>
+    <!-- Panel Tab Detail Kinerja -->
+    <section class="card p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+        <div class="flex flex-wrap items-center gap-6 text-sm" id="detailTabs">
+          <button type="button" data-tab="iku" onclick="selectDetailTab('iku')" class="detail-tab pb-3 -mb-[13px] tab-btn-active">
+            Indikator Kinerja Utama (IKU)
+          </button>
+          <button type="button" data-tab="ikd" onclick="selectDetailTab('ikd')" class="detail-tab pb-3 -mb-[13px] tab-btn-idle">
+            Indikator Kinerja Daerah (IKD)
+          </button>
+          <button type="button" data-tab="bidang" onclick="selectDetailTab('bidang')" class="detail-tab pb-3 -mb-[13px] tab-btn-idle">
+            Capaian Bidang Urusan
+          </button>
+          <button type="button" data-tab="progkeu" onclick="selectDetailTab('progkeu')" class="detail-tab pb-3 -mb-[13px] tab-btn-idle">
+            Program &amp; Realisasi Keuangan (Prog-Keu)
+          </button>
+        </div>
+
+        <button type="button" onclick="openIkuModal()" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100">
+          Isi / Edit IKU &amp; IKD
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 id="detailTitle" class="text-base font-bold text-slate-900">Capaian Indikator Kinerja Utama (IKU) — Bersifat Tahunan</h2>
+          <p id="detailSubtitle" class="text-xs text-slate-500 mt-0.5">
+            Sumber Data: Sheet <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">IKU-IKD</code> (Khusus Indikator Kinerja Utama)
+          </p>
+        </div>
+        <span id="detailAvgBadge" class="px-3 py-1 text-xs font-bold rounded-full bg-blue-50 text-blue-700">
+          Rata-Rata IKU: 0.00%
+        </span>
+      </div>
+
       <div class="overflow-x-auto">
         <table class="w-full text-xs text-left border-collapse">
           <thead>
-            <tr class="border-b text-slate-500">
-              <th class="py-2 pr-3">Perangkat Daerah</th>
-              <th class="py-2 pr-3">Jenis</th>
-              <th class="py-2 pr-3">Sasaran / Indikator</th>
-              <th class="py-2 pr-3">Target</th>
-              <th class="py-2 pr-3">Realisasi</th>
-              <th class="py-2">Capaian</th>
+            <tr id="detailTableHead" class="rounded-xl bg-slate-50 text-slate-600 uppercase tracking-wide">
+              <th class="py-3 px-4 rounded-l-xl">NO</th>
+              <th class="py-3 px-4">SASARAN STRATEGIS</th>
+              <th class="py-3 px-4">INDIKATOR KINERJA UTAMA (IKU)</th>
+              <th class="py-3 px-4">SATUAN</th>
+              <th class="py-3 px-4">TARGET KINERJA</th>
+              <th class="py-3 px-4">REALISASI KINERJA</th>
+              <th class="py-3 px-4 rounded-r-xl">TINGKAT CAPAIAN</th>
             </tr>
           </thead>
-          <tbody id="ikuTableBody" class="divide-y divide-slate-100"></tbody>
+          <tbody id="detailTableBody" class="divide-y divide-slate-100"></tbody>
         </table>
       </div>
     </section>
   </main>
 
+  <!-- Modal Input IKU Tahunan -->
   <div id="ikuModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold text-slate-900">Input / Pembaruan IKU Tahunan</h3>
+        <h3 class="text-sm font-bold text-slate-900">Input / Pembaruan IKU &amp; IKD Tahunan</h3>
         <button type="button" onclick="closeIkuModal()" class="text-slate-400 hover:text-slate-700">✕</button>
       </div>
       <form id="ikuForm" onsubmit="submitIkuForm(event)" class="space-y-3 text-xs">
@@ -235,11 +274,13 @@
     const state = {
       triwulan: 'TW I',
       selectedOpd: '__ALL__',
+      activeTab: 'iku',
       isAdmin: false,
       adminToken: '',
       masterOpd: [],
       progKeu: [],
-      ikuIkd: [],
+      ikuRows: [],
+      ikdRows: [],
       bulkRows: []
     };
 
@@ -300,6 +341,16 @@
       renderDashboard();
     }
 
+    function selectDetailTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.detail-tab').forEach((btn) => {
+        btn.className = btn.dataset.tab === tab
+          ? 'detail-tab pb-3 -mb-[13px] tab-btn-active'
+          : 'detail-tab pb-3 -mb-[13px] tab-btn-idle';
+      });
+      renderDetailTab();
+    }
+
     function filterOpdList() {
       const q = document.getElementById('opdSearch').value.toLowerCase().trim();
       const select = document.getElementById('opdSelect');
@@ -332,20 +383,134 @@
         const real = list.reduce((a, r) => a + toNum(r.realisasi), 0);
         const keu = pagu > 0 ? (real / pagu) * 100 : (list.length ? list.reduce((a, r) => a + toPct(r.pct_keu), 0) / list.length : 0);
 
-        const hIkk = Math.max(2, Math.min(100, ikk));
-        const hKeu = Math.max(2, Math.min(100, keu));
-
         return `
           <div class="flex flex-col items-center h-full justify-end gap-1">
             <div class="flex items-end gap-1.5 h-40 w-full justify-center">
-              <div title="IKK ${ikk.toFixed(1)}%" class="w-5 bg-blue-600 rounded-t" style="height:${hIkk}%"></div>
-              <div title="Keu ${keu.toFixed(1)}%" class="w-5 bg-emerald-500 rounded-t" style="height:${hKeu}%"></div>
+              <div title="IKK ${ikk.toFixed(1)}%" class="w-5 bg-blue-600 rounded-t" style="height:${Math.max(2, Math.min(100, ikk))}%"></div>
+              <div title="Keu ${keu.toFixed(1)}%" class="w-5 bg-emerald-500 rounded-t" style="height:${Math.max(2, Math.min(100, keu))}%"></div>
             </div>
             <span class="text-[11px] font-semibold text-slate-600">${tw}</span>
           </div>
         `;
       }).join('');
       document.getElementById('trendBars').innerHTML = html;
+    }
+
+    function renderDetailTab() {
+      const titleEl = document.getElementById('detailTitle');
+      const subEl = document.getElementById('detailSubtitle');
+      const badgeEl = document.getElementById('detailAvgBadge');
+      const headEl = document.getElementById('detailTableHead');
+      const bodyEl = document.getElementById('detailTableBody');
+
+      const matchOpd = (opd) => state.selectedOpd === '__ALL__' || normName(opd) === normName(state.selectedOpd);
+
+      if (state.activeTab === 'iku' || state.activeTab === 'ikd') {
+        const isIku = state.activeTab === 'iku';
+        const source = (isIku ? state.ikuRows : state.ikdRows).filter((r) => matchOpd(r.perangkat_daerah));
+
+        titleEl.textContent = isIku
+          ? 'Capaian Indikator Kinerja Utama (IKU) — Bersifat Tahunan'
+          : 'Capaian Indikator Kinerja Daerah (IKD) — Bersifat Tahunan';
+        subEl.innerHTML = isIku
+          ? 'Sumber Data: Sheet <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">IKU-IKD</code> (Khusus Indikator Kinerja Utama)'
+          : 'Sumber Data: Sheet <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">IKU-IKD</code> (Khusus Indikator Kinerja Daerah)';
+
+        const nums = source.map((r) => toNum(r.capaian)).filter((n) => n > 0);
+        const avg = nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : 0;
+        badgeEl.textContent = `Rata-Rata ${isIku ? 'IKU' : 'IKD'}: ${avg.toFixed(2)}%`;
+
+        headEl.innerHTML = `
+          <th class="py-3 px-4 rounded-l-xl">NO</th>
+          <th class="py-3 px-4">SASARAN STRATEGIS</th>
+          <th class="py-3 px-4">${isIku ? 'INDIKATOR KINERJA UTAMA (IKU)' : 'INDIKATOR KINERJA DAERAH (IKD)'}</th>
+          <th class="py-3 px-4">SATUAN</th>
+          <th class="py-3 px-4">TARGET KINERJA</th>
+          <th class="py-3 px-4">REALISASI KINERJA</th>
+          <th class="py-3 px-4 rounded-r-xl">TINGKAT CAPAIAN</th>
+        `;
+
+        bodyEl.innerHTML = source.slice(0, 150).map((r, i) => `
+          <tr>
+            <td class="py-2.5 px-4 text-slate-500">${i + 1}</td>
+            <td class="py-2.5 px-4">${escapeHtml(r.sasaran)}</td>
+            <td class="py-2.5 px-4 font-medium">${escapeHtml(r.indikator)}</td>
+            <td class="py-2.5 px-4">${escapeHtml(r.satuan)}</td>
+            <td class="py-2.5 px-4">${escapeHtml(r.target)}</td>
+            <td class="py-2.5 px-4">${escapeHtml(r.realisasi)}</td>
+            <td class="py-2.5 px-4 font-semibold">${escapeHtml(r.capaian)}</td>
+          </tr>
+        `).join('') || `<tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada data ${isIku ? 'IKU' : 'IKD'} untuk filter ini.</td></tr>`;
+        return;
+      }
+
+      if (state.activeTab === 'bidang') {
+        const rows = state.progKeu.filter((r) => r.triwulan === state.triwulan && matchOpd(r.perangkat_daerah));
+        const byBidang = new Map();
+        rows.forEach((r) => {
+          const key = r.bidang_urusan || r.perangkat_daerah || '-';
+          const cur = byBidang.get(key) || { pagu: 0, real: 0, ikkSum: 0, count: 0 };
+          cur.pagu += toNum(r.pagu);
+          cur.real += toNum(r.realisasi);
+          cur.ikkSum += toNum(r.capaian_ikk);
+          cur.count += 1;
+          byBidang.set(key, cur);
+        });
+        const list = Array.from(byBidang.entries());
+        const avg = list.length ? list.reduce((a, [, v]) => a + (v.count ? v.ikkSum / v.count : 0), 0) / list.length : 0;
+
+        titleEl.textContent = `Capaian Bidang Urusan (${state.triwulan})`;
+        subEl.innerHTML = 'Sumber Data: Sheet <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">Prog-Keu</code>';
+        badgeEl.textContent = `Rata-Rata Bidang: ${avg.toFixed(2)}%`;
+
+        headEl.innerHTML = `
+          <th class="py-3 px-4 rounded-l-xl">NO</th>
+          <th class="py-3 px-4">BIDANG URUSAN</th>
+          <th class="py-3 px-4">PAGU</th>
+          <th class="py-3 px-4">REALISASI</th>
+          <th class="py-3 px-4 rounded-r-xl">RATA-RATA IKK</th>
+        `;
+
+        bodyEl.innerHTML = list.map(([name, v], i) => `
+          <tr>
+            <td class="py-2.5 px-4 text-slate-500">${i + 1}</td>
+            <td class="py-2.5 px-4 font-medium">${escapeHtml(name)}</td>
+            <td class="py-2.5 px-4">${formatRp(v.pagu)}</td>
+            <td class="py-2.5 px-4">${formatRp(v.real)}</td>
+            <td class="py-2.5 px-4 font-semibold">${(v.count ? v.ikkSum / v.count : 0).toFixed(2)}%</td>
+          </tr>
+        `).join('') || '<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada data bidang urusan.</td></tr>';
+        return;
+      }
+
+      const rows = state.progKeu.filter((r) => r.triwulan === state.triwulan && matchOpd(r.perangkat_daerah));
+      const paguTot = rows.reduce((a, r) => a + toNum(r.pagu), 0);
+      const realTot = rows.reduce((a, r) => a + toNum(r.realisasi), 0);
+      const pctTot = paguTot > 0 ? (realTot / paguTot) * 100 : 0;
+
+      titleEl.textContent = `Program & Realisasi Keuangan (${state.triwulan})`;
+      subEl.innerHTML = 'Sumber Data: Sheet <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">Prog-Keu</code>';
+      badgeEl.textContent = `Serapan: ${pctTot.toFixed(2)}%`;
+
+      headEl.innerHTML = `
+        <th class="py-3 px-4 rounded-l-xl">NO</th>
+        <th class="py-3 px-4">PERANGKAT DAERAH</th>
+        <th class="py-3 px-4">PROGRAM</th>
+        <th class="py-3 px-4">PAGU</th>
+        <th class="py-3 px-4">REALISASI</th>
+        <th class="py-3 px-4 rounded-r-xl">CAPAIAN IKK</th>
+      `;
+
+      bodyEl.innerHTML = rows.slice(0, 150).map((r, i) => `
+        <tr>
+          <td class="py-2.5 px-4 text-slate-500">${i + 1}</td>
+          <td class="py-2.5 px-4">${escapeHtml(r.perangkat_daerah)}</td>
+          <td class="py-2.5 px-4 font-medium">${escapeHtml(r.program || '-')}</td>
+          <td class="py-2.5 px-4">${formatRp(r.pagu)}</td>
+          <td class="py-2.5 px-4">${formatRp(r.realisasi)}</td>
+          <td class="py-2.5 px-4 font-semibold">${toNum(r.capaian_ikk).toFixed(2)}%</td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada data Prog-Keu.</td></tr>';
     }
 
     function renderDashboard() {
@@ -370,10 +535,7 @@
       setRing('keuRing', keuPct);
       renderTrendBars(scopeRows);
 
-      const rankSource = state.progKeu.filter(
-        (r) => r.triwulan === state.triwulan && r.perangkat_daerah
-      );
-
+      const rankSource = state.progKeu.filter((r) => r.triwulan === state.triwulan && r.perangkat_daerah);
       const byOpd = new Map();
       rankSource.forEach((r) => {
         const cur = byOpd.get(r.perangkat_daerah) || { sum: 0, count: 0 };
@@ -396,20 +558,7 @@
       const avgAll = ranked.length ? ranked.reduce((a, b) => a + b.avg, 0) / ranked.length : 0;
       document.getElementById('avgAllOpd').textContent = `${avgAll.toFixed(2)}%`;
 
-      const ikuRows = state.selectedOpd === '__ALL__'
-        ? state.ikuIkd
-        : state.ikuIkd.filter((r) => normName(r.perangkat_daerah) === normName(state.selectedOpd));
-
-      document.getElementById('ikuTableBody').innerHTML = ikuRows.slice(0, 100).map((r) => `
-        <tr>
-          <td class="py-2 pr-3 font-medium">${escapeHtml(r.perangkat_daerah)}</td>
-          <td class="py-2 pr-3">${escapeHtml(r.jenis)}</td>
-          <td class="py-2 pr-3">${escapeHtml(r.indikator)}</td>
-          <td class="py-2 pr-3">${escapeHtml(r.target)}</td>
-          <td class="py-2 pr-3">${escapeHtml(r.realisasi)}</td>
-          <td class="py-2 font-semibold">${escapeHtml(r.capaian)}</td>
-        </tr>
-      `).join('') || '<tr><td colspan="6" class="py-4 text-center text-slate-400">Tidak ada data IKU-IKD terstruktur.</td></tr>';
+      renderDetailTab();
     }
 
     async function handleAdminButton() {
@@ -517,6 +666,7 @@
           for (const cand of candidates) {
             const target = cand.toLowerCase().replace(/\s+/g, ' ').trim();
             const found = entries.find(([k, v]) =>
+              !k.startsWith('_') &&
               k.toLowerCase().replace(/\s+/g, ' ').trim().includes(target) &&
               v !== undefined && v !== null && String(v).trim() !== ''
             );
@@ -549,32 +699,19 @@
             const rawOpd = String(pickField(r, ['perangkat_daerah', 'Perangkat Daerah', 'OPD'])).trim();
             if (rawOpd) lastOpd = rawOpd;
 
-            const rawTw = pickField(r, [
-              'triwulan',
-              'Triwulan',
-              'Tingkat Capaian Program\n(data SIPD Dalev)',
-              'Tingkat Capaian Program'
-            ]);
-            const normTw = normalizeTriwulan(rawTw);
+            const normTw = normalizeTriwulan(pickField(r, ['triwulan', 'Triwulan']));
             if (normTw) lastTriwulan = normTw;
 
             const pagu = pickField(r, ['Pagu Perangkat Daerah', 'pagu', 'Pagu', 'Pagu Anggaran']);
             const realisasi = pickField(r, ['Realisasi Keuangan', 'realisasi', 'Realisasi']);
-            const capaianIkk = pickField(r, [
-              'Real_IKK',
-              'Capaian_Kinerja',
-              'capaian_ikk',
-              'Tingkat Capaian Program'
-            ]);
-
-            const hasNumericPayload =
-              toNum(pagu) > 0 || toNum(realisasi) > 0 || toNum(capaianIkk) > 0;
+            const capaianIkk = pickField(r, ['Real_IKK', 'Capaian_Kinerja', 'capaian_ikk', 'Tingkat Capaian Program']);
 
             return {
-              _hasPayload: hasNumericPayload,
+              _hasPayload: toNum(pagu) > 0 || toNum(realisasi) > 0 || toNum(capaianIkk) > 0,
               perangkat_daerah: rawOpd || lastOpd,
+              bidang_urusan: String(pickField(r, ['bidang_urusan', 'Bidang Urusan'])).trim(),
               triwulan: normTw || lastTriwulan,
-              program: String(pickField(r, ['program', 'Program', 'Bidang Urusan'])).trim(),
+              program: String(pickField(r, ['program', 'Program'])).trim(),
               pagu,
               realisasi,
               pct_keu: pickField(r, ['% Realisasi Keuangan', 'Real_Keu']),
@@ -583,20 +720,46 @@
           })
           .filter((r) => r._hasPayload && (r.perangkat_daerah || r.program));
 
-        state.ikuIkd = (data.ikuIkd || [])
-          .map((r) => ({
-            perangkat_daerah: String(pickField(r, ['perangkat_daerah', 'Perangkat Daerah', 'OPD'])).trim(),
-            jenis: String(pickField(r, ['jenis', 'Jenis']) || 'IKU').trim(),
-            indikator: String(pickField(r, ['indikator', 'Indikator', 'Sasaran Strategis', 'Sasaran / Indikator'])).trim(),
-            target: String(pickField(r, ['target', 'Target'])).trim(),
-            realisasi: String(pickField(r, ['realisasi', 'Realisasi'])).trim(),
-            capaian: String(pickField(r, ['capaian', 'Capaian', 'Tingkat Capaian'])).trim()
-          }))
-          .filter((r) => r.perangkat_daerah && r.indikator && !/^\d+\.?$/.test(r.indikator));
+        // Baris dengan Perangkat Daerah kosong diperlakukan sebagai pemisah/non-indikator
+        const parsedIku = (data.ikuIkd || [])
+          .map((r) => {
+            const opd = String(pickField(r, [
+              'perangkat_daerah', 'Perangkat Daerah', 'OPD', 'Nama OPD', 'Instansi'
+            ])).trim();
+            const jenis = String(r._jenis || pickField(r, ['jenis', 'Jenis', 'Kategori']) || 'IKU').trim().toUpperCase();
+            const sasaran = String(pickField(r, ['Sasaran Strategis', 'Sasaran', 'SASARAN STRATEGIS'])).trim();
+            const indikator = String(pickField(r, [
+              'INDIKATOR KINERJA UTAMA (IKU)', 'Indikator Kinerja Utama', 'Indikator',
+              'Sasaran / Indikator', 'Uraian'
+            ])).trim();
+            const satuan = String(pickField(r, ['SATUAN', 'Satuan'])).trim();
+            const target = String(pickField(r, ['TARGET KINERJA', 'Target Kinerja', 'Target'])).trim();
+            const realisasi = String(pickField(r, ['REALISASI KINERJA', 'Realisasi Kinerja', 'Realisasi'])).trim();
+            const capaian = String(pickField(r, ['TINGKAT CAPAIAN', 'Tingkat Capaian', 'Capaian', 'Real_IKU'])).trim();
+
+            return {
+              perangkat_daerah: opd,
+              jenis: jenis.includes('IKD') ? 'IKD' : 'IKU',
+              sasaran,
+              indikator,
+              satuan,
+              target,
+              realisasi,
+              capaian
+            };
+          })
+          .filter((r) =>
+            r.perangkat_daerah &&
+            r.indikator &&
+            !/^(no\.?|[ivxlcdm]+|\d+\.?)$/i.test(r.indikator)
+          );
+
+        state.ikuRows = parsedIku.filter((r) => r.jenis === 'IKU');
+        state.ikdRows = parsedIku.filter((r) => r.jenis === 'IKD');
 
         filterOpdList();
         renderDashboard();
-        banner.textContent = `Terhubung (${state.progKeu.length} Prog-Keu, ${state.ikuIkd.length} IKU-IKD)`;
+        banner.textContent = `Terhubung (${state.progKeu.length} Prog-Keu, ${state.ikuRows.length} IKU, ${state.ikdRows.length} IKD)`;
       } catch (err) {
         banner.textContent = 'Gagal memuat data: ' + err.message;
         renderDashboard();

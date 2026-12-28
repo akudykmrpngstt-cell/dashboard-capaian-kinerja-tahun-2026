@@ -307,9 +307,23 @@
       charts: { ikk: null, keu: null, trend: null }
     };
 
-    const formatRp = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(n) || 0);
+    const formatRp = (n) => new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      maximumFractionDigits: 0
+    }).format(Number(n) || 0);
+
     const toNum = (v) => {
-      const n = parseFloat(String(v ?? '').replace(/[^0-9.-]+/g, ''));
+      if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+      const raw = String(v ?? '').trim();
+      if (!raw) return 0;
+      // Tangani format angka Indonesia (1.234,56) maupun standar (1234.56)
+      const cleaned = raw.includes(',') && raw.includes('.')
+        ? raw.replace(/\./g, '').replace(',', '.')
+        : raw.includes(',')
+          ? raw.replace(',', '.')
+          : raw.replace(/[^0-9.-]+/g, '');
+      const n = parseFloat(cleaned.replace(/[^0-9.-]+/g, ''));
       return Number.isFinite(n) ? n : 0;
     };
 
@@ -373,7 +387,13 @@
     }
 
     function escapeHtml(str) {
-      return String(str ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      return String(str ?? '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
     }
 
     function updateDoughnutCharts(ikkPct, keuPct) {
@@ -390,7 +410,11 @@
           type: 'doughnut',
           data: {
             labels: ['Tercapai', 'Sisa'],
-            datasets: [{ data: [value, Math.max(0, 100 - value)], backgroundColor: [color, '#e2e8f0'], borderWidth: 0 }]
+            datasets: [{
+              data: [value, Math.max(0, 100 - value)],
+              backgroundColor: [color, '#e2e8f0'],
+              borderWidth: 0
+            }]
           },
           options: {
             responsive: true,
@@ -450,7 +474,9 @@
       const pagu = twRows.reduce((a, r) => a + toNum(r.pagu), 0);
       const real = twRows.reduce((a, r) => a + toNum(r.realisasi), 0);
       const keuPct = pagu > 0 ? (real / pagu) * 100 : 0;
-      const ikkPct = twRows.length ? twRows.reduce((a, r) => a + toNum(r.capaian_ikk), 0) / twRows.length : 0;
+      const ikkPct = twRows.length
+        ? twRows.reduce((a, r) => a + toNum(r.capaian_ikk), 0) / twRows.length
+        : 0;
 
       document.getElementById('kpiIkkValue').textContent = `${ikkPct.toFixed(1)}%`;
       document.getElementById('kpiSisaTarget').textContent = `${Math.max(0, 100 - ikkPct).toFixed(2)}%`;
@@ -460,7 +486,7 @@
 
       const byOpd = new Map();
       state.progKeu
-        .filter((r) => r.triwulan === state.triwulan)
+        .filter((r) => r.triwulan === state.triwulan && r.perangkat_daerah)
         .forEach((r) => {
           const cur = byOpd.get(r.perangkat_daerah) || { sum: 0, count: 0 };
           cur.sum += toNum(r.capaian_ikk);
@@ -480,7 +506,9 @@
         </li>
       `).join('') || '<li class="text-xs text-slate-400">Belum ada data triwulan ini.</li>';
 
-      const avgAll = ranked.length ? ranked.reduce((a, b) => a + b.avg, 0) / ranked.length : 0;
+      const avgAll = ranked.length
+        ? ranked.reduce((a, b) => a + b.avg, 0) / ranked.length
+        : 0;
       document.getElementById('avgAllOpd').textContent = `${avgAll.toFixed(2)}%`;
 
       const ikuRows = state.selectedOpd === '__ALL__'
@@ -638,34 +666,19 @@
         ));
 
         state.progKeu = (data.progKeu || [])
-          .map((r) => {
-            const opd = String(pickField(r, ['perangkat_daerah', 'Perangkat Daerah'])).trim();
-            const program = String(pickField(r, ['program', 'Program'])).trim();
-            const rawTw = pickField(r, [
+          .map((r) => ({
+            perangkat_daerah: String(pickField(r, ['perangkat_daerah', 'Perangkat Daerah'])).trim(),
+            triwulan: normalizeTriwulan(pickField(r, [
               'triwulan',
               'Triwulan',
               'Tingkat Capaian Program\n(data SIPD Dalev)',
               'Tingkat Capaian Program'
-            ]);
-            const pagu = pickField(r, ['pagu', 'Pagu', 'Pagu Anggaran', 'Anggaran']);
-            const realisasi = pickField(r, ['realisasi', 'Realisasi', 'Realisasi Keuangan']);
-            const capaianIkk = pickField(r, [
-              'capaian_ikk',
-              'Capaian IKK',
-              'Capaian',
-              'Tingkat Capaian',
-              'Realisasi IKK'
-            ]);
-
-            return {
-              perangkat_daerah: opd,
-              triwulan: normalizeTriwulan(rawTw),
-              program,
-              pagu,
-              realisasi,
-              capaian_ikk: capaianIkk
-            };
-          })
+            ])),
+            program: String(pickField(r, ['program', 'Program'])).trim(),
+            pagu: pickField(r, ['pagu', 'Pagu', 'Pagu Anggaran', 'Anggaran']),
+            realisasi: pickField(r, ['realisasi', 'Realisasi', 'Realisasi Keuangan']),
+            capaian_ikk: pickField(r, ['capaian_ikk', 'Capaian IKK', 'Capaian', 'Tingkat Capaian'])
+          }))
           .filter((r) => r.perangkat_daerah || r.program);
 
         state.ikuIkd = (data.ikuIkd || [])

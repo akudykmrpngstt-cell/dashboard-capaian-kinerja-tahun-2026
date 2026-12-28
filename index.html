@@ -620,14 +620,39 @@
       }
     }
 
-    async function loadInitialData() {
+      async function loadInitialData() {
       const banner = document.getElementById('statusBanner');
       banner.textContent = 'Memuat data...';
       try {
         const data = await apiGet('getDashboardData');
-        state.masterOpd = data.masterOpd || [];
-        state.progKeu = data.progKeu || [];
-        state.ikuIkd = data.ikuIkd || [];
+        const normalizeTriwulan = (v) => String(v ?? '').trim().toUpperCase();
+
+        state.masterOpd = Array.from(new Set(
+          (data.masterOpd || [])
+            .map((item) => typeof item === 'string'
+              ? item.trim()
+              : String(item?.perangkat_daerah ?? item?.['Perangkat Daerah'] ?? '').trim())
+            .filter(Boolean)
+        ));
+
+        state.progKeu = (data.progKeu || []).map((r) => ({
+          perangkat_daerah: String(r.perangkat_daerah ?? r['Perangkat Daerah'] ?? '').trim(),
+          triwulan: normalizeTriwulan(r.triwulan ?? r['Triwulan']),
+          program: r.program ?? r['Program'] ?? '',
+          pagu: r.pagu ?? r['Pagu'] ?? 0,
+          realisasi: r.realisasi ?? r['Realisasi'] ?? 0,
+          capaian_ikk: r.capaian_ikk ?? r['Capaian IKK'] ?? 0
+        }));
+
+        state.ikuIkd = (data.ikuIkd || []).map((r) => ({
+          perangkat_daerah: String(r.perangkat_daerah ?? r['Perangkat Daerah'] ?? '').trim(),
+          jenis: r.jenis ?? r['Jenis'] ?? 'IKU',
+          indikator: r.indikator ?? r['Indikator'] ?? r['Sasaran / Indikator'] ?? '',
+          target: r.target ?? r['Target'] ?? '',
+          realisasi: r.realisasi ?? r['Realisasi'] ?? '',
+          capaian: r.capaian ?? r['Capaian'] ?? ''
+        }));
+
         filterOpdList();
         renderDashboard();
         banner.textContent = isDemoMode()
@@ -638,6 +663,7 @@
         renderDashboard();
       }
     }
+
 
     window.addEventListener('DOMContentLoaded', async () => {
       await window.__vendorReady;

@@ -40,7 +40,7 @@
     </div>
 
     <div class="max-w-7xl mx-auto px-4 pb-3 flex flex-wrap items-center gap-2">
-      <!-- Combobox Pencarian & Dropdown Tunggal (Kabupaten Purwakarta + 47 Perangkat Daerah) -->
+      <!-- Satu combobox: ketik langsung untuk mencari, klik ▾ untuk memilih dari daftar -->
       <div class="relative w-full sm:w-[28rem]" id="opdComboboxWrap">
         <div class="relative flex items-center">
           <input
@@ -48,7 +48,7 @@
             type="text"
             autocomplete="off"
             value="Kabupaten Purwakarta"
-            placeholder="Ketik atau pilih Perangkat Daerah..."
+            placeholder="Ketik nama Perangkat Daerah..."
             onfocus="openOpdDropdown()"
             oninput="handleOpdInput()"
             onkeydown="handleOpdKeydown(event)"
@@ -80,7 +80,6 @@
   </header>
 
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-    <!-- Ringkasan KPI & Ranking -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
       <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-5">
         <section class="card p-5 flex flex-col justify-between">
@@ -168,7 +167,6 @@
       </aside>
     </div>
 
-    <!-- Panel Admin Unggah Massal -->
     <section id="adminUploadPanel" class="card p-5 hidden">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
@@ -183,7 +181,6 @@
       </button>
     </section>
 
-    <!-- Panel Tab Detail Kinerja -->
     <section class="card p-6 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
         <div class="flex flex-wrap items-center gap-6 text-sm" id="detailTabs">
@@ -237,7 +234,6 @@
     </section>
   </main>
 
-  <!-- Modal Input IKU Tahunan -->
   <div id="ikuModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3">
       <div class="flex items-center justify-between">
@@ -392,7 +388,6 @@
       pushUnique(DEFAULT_OPD);
       (rawList || []).forEach(pushUnique);
 
-      // Batasi maksimal 48 entri: Kabupaten Purwakarta + 47 Perangkat Daerah
       const opdOnly = list.filter((n) => normName(n) !== normName(DEFAULT_OPD)).slice(0, 47);
       return [DEFAULT_OPD, ...opdOnly];
     }

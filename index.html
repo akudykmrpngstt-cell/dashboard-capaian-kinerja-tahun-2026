@@ -685,6 +685,26 @@
           return '';
         };
 
+        const isDividerText = (txt) => {
+          const s = String(txt ?? '').replace(/\s+/g, ' ').trim().toUpperCase();
+          if (!s) return true;
+          if (/^(NO\.?|[IVXLCDM]+|\d+\.?)$/.test(s)) return true;
+          if (
+            s === 'INDIKATOR' ||
+            s === 'PERANGKAT DAERAH' ||
+            s === 'KABUPATEN PURWAKARTA' ||
+            s === 'INDIKATOR KINERJA UTAMA' ||
+            s === 'INDIKATOR KINERJA DAERAH' ||
+            s.startsWith('ASPEK ') ||
+            s.includes('TARGET KINERJA 2026') ||
+            s.includes('REALISASI KINERJA 2026') ||
+            s.includes('TINGKAT CAPAIAN KINERJA')
+          ) {
+            return true;
+          }
+          return false;
+        };
+
         state.masterOpd = Array.from(new Set(
           (data.masterOpd || [])
             .map((item) => typeof item === 'string' ? item.trim() : String(pickField(item, ['perangkat_daerah', 'Perangkat Daerah'])).trim())
@@ -720,7 +740,7 @@
           })
           .filter((r) => r._hasPayload && (r.perangkat_daerah || r.program));
 
-        // Baris dengan Perangkat Daerah kosong diperlakukan sebagai pemisah/non-indikator
+        // Baris pembatas / Perangkat Daerah kosong tidak didefinisikan sebagai indikator
         const parsedIku = (data.ikuIkd || [])
           .map((r) => {
             const opd = String(pickField(r, [
@@ -733,9 +753,9 @@
               'Sasaran / Indikator', 'Uraian'
             ])).trim();
             const satuan = String(pickField(r, ['SATUAN', 'Satuan'])).trim();
-            const target = String(pickField(r, ['TARGET KINERJA', 'Target Kinerja', 'Target'])).trim();
-            const realisasi = String(pickField(r, ['REALISASI KINERJA', 'Realisasi Kinerja', 'Realisasi'])).trim();
-            const capaian = String(pickField(r, ['TINGKAT CAPAIAN', 'Tingkat Capaian', 'Capaian', 'Real_IKU'])).trim();
+            const target = String(pickField(r, ['TARGET KINERJA', 'Target Kinerja', 'Target', 'TARGET KINERJA 2026'])).trim();
+            const realisasi = String(pickField(r, ['REALISASI KINERJA', 'Realisasi Kinerja', 'Realisasi', 'REALISASI KINERJA 2026'])).trim();
+            const capaian = String(pickField(r, ['TINGKAT CAPAIAN', 'Tingkat Capaian', 'Capaian', 'TINGKAT CAPAIAN KINERJA 2026 (%)', 'Real_IKU'])).trim();
 
             return {
               perangkat_daerah: opd,
@@ -748,11 +768,12 @@
               capaian
             };
           })
-          .filter((r) =>
-            r.perangkat_daerah &&
-            r.indikator &&
-            !/^(no\.?|[ivxlcdm]+|\d+\.?)$/i.test(r.indikator)
-          );
+          .filter((r) => {
+            if (!r.perangkat_daerah || !r.indikator) return false;
+            if (isDividerText(r.indikator)) return false;
+            if (isDividerText(r.perangkat_daerah) && !r.target && !r.realisasi && !r.capaian) return false;
+            return true;
+          });
 
         state.ikuRows = parsedIku.filter((r) => r.jenis === 'IKU');
         state.ikdRows = parsedIku.filter((r) => r.jenis === 'IKD');

@@ -7,33 +7,75 @@
   <link rel="icon" href="data:," />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { background-color: #f8fafc; color: #0f172a; }
-    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
-    .tab-btn-active { color: #1d4ed8; border-bottom: 2px solid #1d4ed8; font-weight: 700; }
-    .tab-btn-idle { color: #64748b; border-bottom: 2px solid transparent; font-weight: 600; }
+    :root {
+      --bg-canvas: #f1f5f9;
+      --ink-main: #0f172a;
+    }
+    body {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.08), transparent 36%),
+        radial-gradient(circle at 92% 10%, rgba(16, 185, 129, 0.08), transparent 34%),
+        var(--bg-canvas);
+      color: var(--ink-main);
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      border-radius: 18px;
+      box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.12);
+    }
+    .hero-banner {
+      background: linear-gradient(125deg, #0f172a 0%, #1e3a8a 58%, #0f766e 100%);
+    }
+    .tab-btn-active {
+      color: #1d4ed8;
+      border-bottom: 2.5px solid #1d4ed8;
+      font-weight: 700;
+    }
+    .tab-btn-idle {
+      color: #64748b;
+      border-bottom: 2.5px solid transparent;
+      font-weight: 600;
+    }
+    .ring-anim {
+      transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bar-anim {
+      transition: height 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
   </style>
 </head>
 <body class="min-h-screen">
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/90">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 class="text-lg font-bold text-slate-900">Dashboard Capaian Kinerja Perangkat Daerah</h1>
-        <p class="text-xs text-slate-500">Bapperida Kabupaten Purwakarta • Sumber: SIPD Dalev, Master, IKU-IKD &amp; Prog-Keu</p>
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 text-white font-extrabold text-sm flex items-center justify-center shadow-sm">
+          PWK
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">
+            Dashboard Capaian Kinerja Perangkat Daerah
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-500">
+            Bapperida Kabupaten Purwakarta • SIPD Dalev, Master, IKU-IKD &amp; Prog-Keu
+          </p>
+        </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg" id="triwulanButtons">
-          <button type="button" data-tw="TW I" onclick="selectTriwulan('TW I')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-md bg-blue-600 text-white">TW I</button>
-          <button type="button" data-tw="TW II" onclick="selectTriwulan('TW II')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-md text-slate-700 hover:bg-white">TW II</button>
-          <button type="button" data-tw="TW III" onclick="selectTriwulan('TW III')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-md text-slate-700 hover:bg-white">TW III</button>
-          <button type="button" data-tw="TW IV" onclick="selectTriwulan('TW IV')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-md text-slate-700 hover:bg-white">TW IV</button>
+        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/70" id="triwulanButtons">
+          <button type="button" data-tw="TW I" onclick="selectTriwulan('TW I')" class="tw-btn px-2.5 py-1 text-xs font-bold rounded-lg bg-blue-600 text-white shadow-sm">TW I</button>
+          <button type="button" data-tw="TW II" onclick="selectTriwulan('TW II')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-700 hover:bg-white">TW II</button>
+          <button type="button" data-tw="TW III" onclick="selectTriwulan('TW III')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-700 hover:bg-white">TW III</button>
+          <button type="button" data-tw="TW IV" onclick="selectTriwulan('TW IV')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-700 hover:bg-white">TW IV</button>
         </div>
 
-        <button type="button" onclick="openIkuModal()" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-50">
+        <button type="button" onclick="openIkuModal()" class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 bg-white hover:bg-slate-50 transition">
           Input IKU Tahunan
         </button>
 
-        <button type="button" id="adminBtn" onclick="handleAdminButton()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800">
+        <button type="button" id="adminBtn" onclick="handleAdminButton()" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition">
           Mode Admin Bapperida
         </button>
       </div>
@@ -52,7 +94,7 @@
             onfocus="openOpdDropdown()"
             oninput="handleOpdInput()"
             onkeydown="handleOpdKeydown(event)"
-            class="w-full pr-14 pl-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            class="w-full pr-14 pl-3 py-1.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
           <button
             type="button"
@@ -71,7 +113,7 @@
         <ul
           id="opdDropdown"
           role="listbox"
-          class="hidden absolute left-0 right-0 mt-1 max-h-72 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg z-40 py-1 text-sm"
+          class="hidden absolute left-0 right-0 mt-1 max-h-72 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl z-40 py-1 text-sm"
         ></ul>
       </div>
 
@@ -80,6 +122,42 @@
   </header>
 
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <!-- Executive Hero Strip -->
+    <section class="hero-banner rounded-2xl p-5 sm:p-6 text-white shadow-lg">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-semibold tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>Fokus Entitas Aktif • <span class="tw-label">TW I</span> 2026</span>
+          </div>
+          <h2 id="heroOpdName" class="text-xl sm:text-2xl font-extrabold tracking-tight">Kabupaten Purwakarta</h2>
+          <p id="heroNarrative" class="text-xs sm:text-sm text-blue-100/90 max-w-2xl">
+            Ringkasan kinerja program, serapan anggaran, serta kelengkapan indikator tahunan IKU &amp; IKD.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-left">
+          <div class="rounded-xl bg-white/10 backdrop-blur px-3.5 py-2.5 border border-white/15">
+            <div class="text-[10px] uppercase tracking-wider text-blue-100">Status Kinerja</div>
+            <div id="heroStatusBadge" class="text-sm font-extrabold mt-0.5">-</div>
+          </div>
+          <div class="rounded-xl bg-white/10 backdrop-blur px-3.5 py-2.5 border border-white/15">
+            <div class="text-[10px] uppercase tracking-wider text-blue-100">Gap IKK vs Keu</div>
+            <div id="heroGapValue" class="text-sm font-extrabold mt-0.5">0.00%</div>
+          </div>
+          <div class="rounded-xl bg-white/10 backdrop-blur px-3.5 py-2.5 border border-white/15">
+            <div class="text-[10px] uppercase tracking-wider text-blue-100">Indikator IKU</div>
+            <div id="heroIkuCount" class="text-sm font-extrabold mt-0.5">0 Item</div>
+          </div>
+          <div class="rounded-xl bg-white/10 backdrop-blur px-3.5 py-2.5 border border-white/15">
+            <div class="text-[10px] uppercase tracking-wider text-blue-100">Indikator IKD</div>
+            <div id="heroIkdCount" class="text-sm font-extrabold mt-0.5">0 Item</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ringkasan KPI & Leaderboard -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
       <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-5">
         <section class="card p-5 flex flex-col justify-between">
@@ -88,23 +166,34 @@
               <h2 class="text-sm font-bold text-slate-800">Capaian Kinerja IKK</h2>
               <p class="text-xs text-slate-500">Tingkat Capaian Program (<span class="tw-label">TW I</span>)</p>
             </div>
-            <span class="tw-label px-2 py-0.5 text-xs font-semibold rounded bg-blue-50 text-blue-700">TW I</span>
+            <span class="tw-label px-2.5 py-0.5 text-xs font-bold rounded-full bg-blue-50 text-blue-700 border border-blue-200/70">TW I</span>
           </div>
 
           <div class="relative w-44 h-44 mx-auto my-2 flex items-center justify-center">
             <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
-              <circle cx="60" cy="60" r="48" fill="none" stroke="#e2e8f0" stroke-width="14" />
-              <circle id="ikkRing" cx="60" cy="60" r="48" fill="none" stroke="#2563eb" stroke-width="14" stroke-linecap="round" stroke-dasharray="301.59" stroke-dashoffset="301.59" />
+              <circle cx="60" cy="60" r="48" fill="none" stroke="#e2e8f0" stroke-width="13" />
+              <circle id="ikkRing" cx="60" cy="60" r="48" fill="none" stroke="url(#gradIkk)" stroke-width="13" stroke-linecap="round" stroke-dasharray="301.59" stroke-dashoffset="301.59" class="ring-anim" />
+              <defs>
+                <linearGradient id="gradIkk" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#2563eb" />
+                  <stop offset="100%" stop-color="#38bdf8" />
+                </linearGradient>
+              </defs>
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
               <span id="kpiIkkValue" class="text-2xl font-extrabold text-slate-900">0.0%</span>
-              <span class="text-[11px] text-slate-500">Tercapai</span>
+              <span class="text-[11px] font-medium text-slate-500">Tercapai</span>
             </div>
           </div>
 
-          <div class="flex items-center justify-between text-xs text-slate-500 border-t pt-2.5">
-            <span>Sumber: SIPD Dalev</span>
-            <span>Sisa Target: <strong id="kpiSisaTarget" class="text-slate-700">100.00%</strong></span>
+          <div class="space-y-2 border-t pt-2.5">
+            <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+              <div id="ikkBar" class="h-full bg-blue-600 rounded-full transition-all duration-500" style="width:0%"></div>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-500">
+              <span>Sumber: SIPD Dalev</span>
+              <span>Sisa Target: <strong id="kpiSisaTarget" class="text-slate-800">100.00%</strong></span>
+            </div>
           </div>
         </section>
 
@@ -114,23 +203,34 @@
               <h2 class="text-sm font-bold text-slate-800">% Realisasi Keuangan</h2>
               <p class="text-xs text-slate-500">Serapan Pagu Anggaran (<span class="tw-label">TW I</span>)</p>
             </div>
-            <span class="tw-label px-2 py-0.5 text-xs font-semibold rounded bg-emerald-50 text-emerald-700">TW I</span>
+            <span class="tw-label px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70">TW I</span>
           </div>
 
           <div class="relative w-44 h-44 mx-auto my-2 flex items-center justify-center">
             <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
-              <circle cx="60" cy="60" r="48" fill="none" stroke="#e2e8f0" stroke-width="14" />
-              <circle id="keuRing" cx="60" cy="60" r="48" fill="none" stroke="#10b981" stroke-width="14" stroke-linecap="round" stroke-dasharray="301.59" stroke-dashoffset="301.59" />
+              <circle cx="60" cy="60" r="48" fill="none" stroke="#e2e8f0" stroke-width="13" />
+              <circle id="keuRing" cx="60" cy="60" r="48" fill="none" stroke="url(#gradKeu)" stroke-width="13" stroke-linecap="round" stroke-dasharray="301.59" stroke-dashoffset="301.59" class="ring-anim" />
+              <defs>
+                <linearGradient id="gradKeu" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#059669" />
+                  <stop offset="100%" stop-color="#34d399" />
+                </linearGradient>
+              </defs>
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
               <span id="kpiKeuValue" class="text-2xl font-extrabold text-slate-900">0.0%</span>
-              <span class="text-[11px] text-slate-500">Terealisasi</span>
+              <span class="text-[11px] font-medium text-slate-500">Terealisasi</span>
             </div>
           </div>
 
-          <div class="flex items-center justify-between text-xs text-slate-500 border-t pt-2.5">
-            <span>Pagu: <strong id="kpiPagu" class="text-slate-700">Rp 0</strong></span>
-            <span>Real: <strong id="kpiReal" class="text-emerald-700">Rp 0</strong></span>
+          <div class="space-y-2 border-t pt-2.5">
+            <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+              <div id="keuBar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width:0%"></div>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-500">
+              <span>Pagu: <strong id="kpiPagu" class="text-slate-800">Rp 0</strong></span>
+              <span>Real: <strong id="kpiReal" class="text-emerald-700">Rp 0</strong></span>
+            </div>
           </div>
         </section>
 
@@ -138,14 +238,14 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <h2 class="text-sm font-bold text-slate-800">Tren Capaian Kinerja IKK &amp; Realisasi Keuangan per Triwulan</h2>
-              <p class="text-xs text-slate-500">Perbandingan kumulatif Triwulan I s.d. Triwulan IV</p>
+              <p class="text-xs text-slate-500">Perbandingan kumulatif Triwulan I s.d. Triwulan IV dengan label nilai langsung</p>
             </div>
-            <div class="flex items-center gap-4 text-xs">
+            <div class="flex items-center gap-4 text-xs font-medium">
               <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span>Capaian IKK (%)</span>
               <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Realisasi Keuangan (%)</span>
             </div>
           </div>
-          <div id="trendBars" class="grid grid-cols-4 gap-4 items-end h-56 pt-6 border-b border-slate-200 px-2"></div>
+          <div id="trendBars" class="grid grid-cols-4 gap-3 sm:gap-5 items-end h-60 pt-8 border-b border-slate-200 px-2"></div>
         </section>
       </div>
 
@@ -154,10 +254,10 @@
           <div class="flex items-center justify-between mb-3">
             <div>
               <h2 class="text-sm font-bold text-slate-800">10 Besar Perangkat Daerah Terbaik</h2>
-              <p class="text-xs text-slate-500">Peringkat berdasarkan Rata-Rata Capaian Kinerja (<span class="tw-label">TW I</span>)</p>
+              <p class="text-xs text-slate-500">Klik baris untuk fokus • Peringkat <span class="tw-label">TW I</span></p>
             </div>
           </div>
-          <ol id="top10List" class="space-y-2 text-sm"></ol>
+          <ol id="top10List" class="space-y-2 text-xs sm:text-sm"></ol>
         </div>
 
         <div class="mt-4 pt-3 border-t flex items-center justify-between text-xs">
@@ -167,6 +267,7 @@
       </aside>
     </div>
 
+    <!-- Panel Admin Unggah Massal -->
     <section id="adminUploadPanel" class="card p-5 hidden">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
@@ -181,26 +282,32 @@
       </button>
     </section>
 
+    <!-- Panel Tab Detail Kinerja -->
     <section class="card p-6 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
         <div class="flex flex-wrap items-center gap-6 text-sm" id="detailTabs">
-          <button type="button" data-tab="iku" onclick="selectDetailTab('iku')" class="detail-tab pb-3 -mb-[13px] tab-btn-active">
+          <button type="button" data-tab="iku" onclick="selectDetailTab('iku')" class="detail-tab pb-3 -mb-[14px] tab-btn-active">
             Indikator Kinerja Utama (IKU)
           </button>
-          <button type="button" data-tab="ikd" onclick="selectDetailTab('ikd')" class="detail-tab pb-3 -mb-[13px] tab-btn-idle">
+          <button type="button" data-tab="ikd" onclick="selectDetailTab('ikd')" class="detail-tab pb-3 -mb-[14px] tab-btn-idle">
             Indikator Kinerja Daerah (IKD)
           </button>
-          <button type="button" data-tab="bidang" onclick="selectDetailTab('bidang')" class="detail-tab pb-3 -mb-[13px] tab-btn-idle">
+          <button type="button" data-tab="bidang" onclick="selectDetailTab('bidang')" class="detail-tab pb-3 -mb-[14px] tab-btn-idle">
             Capaian Bidang Urusan
           </button>
-          <button type="button" data-tab="progkeu" onclick="selectDetailTab('progkeu')" class="detail-tab pb-3 -mb-[13px] tab-btn-idle">
+          <button type="button" data-tab="progkeu" onclick="selectDetailTab('progkeu')" class="detail-tab pb-3 -mb-[14px] tab-btn-idle">
             Program &amp; Realisasi Keuangan (Prog-Keu)
           </button>
         </div>
 
-        <button type="button" onclick="openIkuModal()" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100">
-          Isi / Edit IKU &amp; IKD
-        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="exportActiveTabCsv()" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-50">
+            Ekspor CSV
+          </button>
+          <button type="button" onclick="openIkuModal()" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100">
+            Isi / Edit IKU &amp; IKD
+          </button>
+        </div>
       </div>
 
       <div class="flex flex-wrap items-start justify-between gap-3">
@@ -210,32 +317,42 @@
             Sumber Data: Sheet <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">IKU-IKD</code> (Khusus Indikator Kinerja Utama)
           </p>
         </div>
-        <span id="detailAvgBadge" class="px-3 py-1 text-xs font-bold rounded-full bg-blue-50 text-blue-700">
-          Rata-Rata IKU: 0.00%
-        </span>
+        <div class="flex flex-wrap items-center gap-2">
+          <input
+            id="detailSearch"
+            type="text"
+            oninput="renderDetailTab()"
+            placeholder="Filter indikator / program..."
+            class="px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <span id="detailAvgBadge" class="px-3 py-1 text-xs font-bold rounded-full bg-blue-50 text-blue-700">
+            Rata-Rata IKU: 0.00%
+          </span>
+        </div>
       </div>
 
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto max-h-[520px] rounded-xl border border-slate-100">
         <table class="w-full text-xs text-left border-collapse">
-          <thead>
-            <tr id="detailTableHead" class="rounded-xl bg-slate-50 text-slate-600 uppercase tracking-wide">
-              <th class="py-3 px-4 rounded-l-xl">NO</th>
+          <thead class="sticky top-0 z-10">
+            <tr id="detailTableHead" class="bg-slate-50 text-slate-600 uppercase tracking-wide border-b border-slate-200">
+              <th class="py-3 px-4">NO</th>
               <th class="py-3 px-4">SASARAN STRATEGIS</th>
               <th class="py-3 px-4">INDIKATOR KINERJA UTAMA (IKU)</th>
               <th class="py-3 px-4">SATUAN</th>
               <th class="py-3 px-4">TARGET KINERJA</th>
               <th class="py-3 px-4">REALISASI KINERJA</th>
-              <th class="py-3 px-4 rounded-r-xl">TINGKAT CAPAIAN</th>
+              <th class="py-3 px-4">TINGKAT CAPAIAN</th>
             </tr>
           </thead>
-          <tbody id="detailTableBody" class="divide-y divide-slate-100"></tbody>
+          <tbody id="detailTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
         </table>
       </div>
     </section>
   </main>
 
+  <!-- Modal Input IKU Tahunan -->
   <div id="ikuModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-bold text-slate-900">Input / Pembaruan IKU &amp; IKD Tahunan</h3>
         <button type="button" onclick="closeIkuModal()" class="text-slate-400 hover:text-slate-700">✕</button>
@@ -301,7 +418,9 @@
       progKeu: [],
       ikuRows: [],
       ikdRows: [],
-      bulkRows: []
+      bulkRows: [],
+      exportHeaders: [],
+      exportRows: []
     };
 
     const normName = (s) => String(s ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -329,6 +448,14 @@
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[m]));
 
+    const statusBadgeMeta = (score) => {
+      if (score >= 90) return { label: 'SANGAT TINGGI', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+      if (score >= 75) return { label: 'TINGGI', cls: 'bg-blue-50 text-blue-700 border-blue-200' };
+      if (score >= 60) return { label: 'SEDANG', cls: 'bg-amber-50 text-amber-700 border-amber-200' };
+      if (score >= 50) return { label: 'RENDAH', cls: 'bg-orange-50 text-orange-700 border-orange-200' };
+      return { label: 'SANGAT RENDAH', cls: 'bg-rose-50 text-rose-700 border-rose-200' };
+    };
+
     async function apiGet(action) {
       const res = await fetch(`${APPS_SCRIPT_URL}?action=${encodeURIComponent(action)}&_=${Date.now()}`, {
         method: 'GET', redirect: 'follow'
@@ -354,8 +481,8 @@
       document.querySelectorAll('.tw-btn').forEach((btn) => {
         const active = btn.dataset.tw === tw;
         btn.className = active
-          ? 'tw-btn px-2.5 py-1 text-xs font-semibold rounded-md bg-blue-600 text-white'
-          : 'tw-btn px-2.5 py-1 text-xs font-semibold rounded-md text-slate-700 hover:bg-white';
+          ? 'tw-btn px-2.5 py-1 text-xs font-bold rounded-lg bg-blue-600 text-white shadow-sm'
+          : 'tw-btn px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-700 hover:bg-white';
       });
       document.querySelectorAll('.tw-label').forEach((el) => { el.textContent = tw; });
       renderDashboard();
@@ -365,8 +492,8 @@
       state.activeTab = tab;
       document.querySelectorAll('.detail-tab').forEach((btn) => {
         btn.className = btn.dataset.tab === tab
-          ? 'detail-tab pb-3 -mb-[13px] tab-btn-active'
-          : 'detail-tab pb-3 -mb-[13px] tab-btn-idle';
+          ? 'detail-tab pb-3 -mb-[14px] tab-btn-active'
+          : 'detail-tab pb-3 -mb-[14px] tab-btn-idle';
       });
       renderDetailTab();
     }
@@ -492,6 +619,8 @@
 
     function renderTrendBars(rowsForScope) {
       const quarters = ['TW I', 'TW II', 'TW III', 'TW IV'];
+      let prevIkk = null;
+
       const html = quarters.map((tw) => {
         const list = rowsForScope.filter((r) => r.triwulan === tw);
         const ikk = list.length ? list.reduce((a, r) => a + toNum(r.capaian_ikk), 0) / list.length : 0;
@@ -499,13 +628,27 @@
         const real = list.reduce((a, r) => a + toNum(r.realisasi), 0);
         const keu = pagu > 0 ? (real / pagu) * 100 : (list.length ? list.reduce((a, r) => a + toPct(r.pct_keu), 0) / list.length : 0);
 
+        const deltaTxt = prevIkk === null || (!list.length && ikk === 0)
+          ? 'Baseline'
+          : `${ikk - prevIkk >= 0 ? '+' : ''}${(ikk - prevIkk).toFixed(1)}%`;
+        prevIkk = ikk;
+
         return `
-          <div class="flex flex-col items-center h-full justify-end gap-1">
-            <div class="flex items-end gap-1.5 h-40 w-full justify-center">
-              <div title="IKK ${ikk.toFixed(1)}%" class="w-5 bg-blue-600 rounded-t" style="height:${Math.max(2, Math.min(100, ikk))}%"></div>
-              <div title="Keu ${keu.toFixed(1)}%" class="w-5 bg-emerald-500 rounded-t" style="height:${Math.max(2, Math.min(100, keu))}%"></div>
+          <div class="flex flex-col items-center h-full justify-end gap-1.5">
+            <div class="flex items-end gap-2 h-40 w-full justify-center">
+              <div class="flex flex-col items-center h-full justify-end w-8 sm:w-10">
+                <span class="text-[10px] font-bold text-blue-700 mb-1">${ikk.toFixed(1)}%</span>
+                <div class="w-full bg-gradient-to-t from-blue-700 to-sky-400 rounded-t-lg bar-anim shadow-sm" style="height:${Math.max(3, Math.min(100, ikk))}%"></div>
+              </div>
+              <div class="flex flex-col items-center h-full justify-end w-8 sm:w-10">
+                <span class="text-[10px] font-bold text-emerald-700 mb-1">${keu.toFixed(1)}%</span>
+                <div class="w-full bg-gradient-to-t from-emerald-600 to-emerald-300 rounded-t-lg bar-anim shadow-sm" style="height:${Math.max(3, Math.min(100, keu))}%"></div>
+              </div>
             </div>
-            <span class="text-[11px] font-semibold text-slate-600">${tw}</span>
+            <div class="text-center leading-tight">
+              <div class="text-xs font-bold text-slate-700">${tw}</div>
+              <div class="text-[10px] text-slate-400">${deltaTxt}</div>
+            </div>
           </div>
         `;
       }).join('');
@@ -518,45 +661,58 @@
       const badgeEl = document.getElementById('detailAvgBadge');
       const headEl = document.getElementById('detailTableHead');
       const bodyEl = document.getElementById('detailTableBody');
+      const q = normName(document.getElementById('detailSearch')?.value || '');
 
       const matchOpd = (opd) => normName(opd) === normName(state.selectedOpd);
 
       if (state.activeTab === 'iku' || state.activeTab === 'ikd') {
         const isIku = state.activeTab === 'iku';
-        const source = (isIku ? state.ikuRows : state.ikdRows).filter((r) => matchOpd(r.perangkat_daerah));
+        const base = (isIku ? state.ikuRows : state.ikdRows).filter((r) => matchOpd(r.perangkat_daerah));
+        const source = q
+          ? base.filter((r) => normName(`${r.sasaran} ${r.indikator} ${r.satuan}`).includes(q))
+          : base;
 
         titleEl.textContent = isIku
           ? 'Capaian Indikator Kinerja Utama (IKU) — Bersifat Tahunan'
           : 'Capaian Indikator Kinerja Daerah (IKD) — Bersifat Tahunan';
         subEl.innerHTML = isIku
-          ? 'Sumber Data: Sheet <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">IKU-IKD</code> (Khusus Indikator Kinerja Utama)'
-          : 'Sumber Data: Sheet <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">IKU-IKD</code> (Khusus Indikator Kinerja Daerah)';
+          ? `Sumber Data: Sheet <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">IKU-IKD</code> (${source.length} indikator tampil)`
+          : `Sumber Data: Sheet <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">IKU-IKD</code> (${source.length} indikator tampil)`;
 
         const nums = source.map((r) => toNum(r.capaian)).filter((n) => n > 0);
         const avg = nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : 0;
         badgeEl.textContent = `Rata-Rata ${isIku ? 'IKU' : 'IKD'}: ${avg.toFixed(2)}%`;
 
+        state.exportHeaders = ['No', 'Sasaran Strategis', isIku ? 'IKU' : 'IKD', 'Satuan', 'Target', 'Realisasi', 'Capaian'];
+        state.exportRows = source.map((r, i) => [i + 1, r.sasaran, r.indikator, r.satuan, r.target, r.realisasi, r.capaian]);
+
         headEl.innerHTML = `
-          <th class="py-3 px-4 rounded-l-xl">NO</th>
+          <th class="py-3 px-4">NO</th>
           <th class="py-3 px-4">SASARAN STRATEGIS</th>
           <th class="py-3 px-4">${isIku ? 'INDIKATOR KINERJA UTAMA (IKU)' : 'INDIKATOR KINERJA DAERAH (IKD)'}</th>
           <th class="py-3 px-4">SATUAN</th>
           <th class="py-3 px-4">TARGET KINERJA</th>
           <th class="py-3 px-4">REALISASI KINERJA</th>
-          <th class="py-3 px-4 rounded-r-xl">TINGKAT CAPAIAN</th>
+          <th class="py-3 px-4">TINGKAT CAPAIAN</th>
         `;
 
-        bodyEl.innerHTML = source.slice(0, 150).map((r, i) => `
-          <tr>
-            <td class="py-2.5 px-4 text-slate-500">${i + 1}</td>
-            <td class="py-2.5 px-4">${escapeHtml(r.sasaran)}</td>
-            <td class="py-2.5 px-4 font-medium">${escapeHtml(r.indikator)}</td>
-            <td class="py-2.5 px-4">${escapeHtml(r.satuan)}</td>
-            <td class="py-2.5 px-4">${escapeHtml(r.target)}</td>
-            <td class="py-2.5 px-4">${escapeHtml(r.realisasi)}</td>
-            <td class="py-2.5 px-4 font-semibold">${escapeHtml(r.capaian)}</td>
-          </tr>
-        `).join('') || `<tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada data ${isIku ? 'IKU' : 'IKD'} untuk ${escapeHtml(state.selectedOpd)}.</td></tr>`;
+        bodyEl.innerHTML = source.slice(0, 200).map((r, i) => {
+          const capNum = toNum(r.capaian);
+          const badge = capNum > 0
+            ? `<span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${statusBadgeMeta(capNum).cls}">${escapeHtml(r.capaian)}</span>`
+            : `<span class="text-slate-400">${escapeHtml(r.capaian || '0')}</span>`;
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-2.5 px-4 text-slate-500">${i + 1}</td>
+              <td class="py-2.5 px-4">${escapeHtml(r.sasaran)}</td>
+              <td class="py-2.5 px-4 font-medium text-slate-900">${escapeHtml(r.indikator)}</td>
+              <td class="py-2.5 px-4">${escapeHtml(r.satuan)}</td>
+              <td class="py-2.5 px-4">${escapeHtml(r.target)}</td>
+              <td class="py-2.5 px-4">${escapeHtml(r.realisasi)}</td>
+              <td class="py-2.5 px-4 font-semibold">${badge}</td>
+            </tr>
+          `;
+        }).join('') || `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada data ${isIku ? 'IKU' : 'IKD'} untuk ${escapeHtml(state.selectedOpd)}.</td></tr>`;
         return;
       }
 
@@ -572,34 +728,42 @@
           cur.count += 1;
           byBidang.set(key, cur);
         });
-        const list = Array.from(byBidang.entries());
+        const list = Array.from(byBidang.entries()).filter(([name]) => !q || normName(name).includes(q));
         const avg = list.length ? list.reduce((a, [, v]) => a + (v.count ? v.ikkSum / v.count : 0), 0) / list.length : 0;
 
         titleEl.textContent = `Capaian Bidang Urusan (${state.triwulan})`;
         subEl.innerHTML = 'Sumber Data: Sheet <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">Prog-Keu</code>';
         badgeEl.textContent = `Rata-Rata Bidang: ${avg.toFixed(2)}%`;
 
+        state.exportHeaders = ['No', 'Bidang Urusan', 'Pagu', 'Realisasi', 'Rata-Rata IKK (%)'];
+        state.exportRows = list.map(([name, v], i) => [i + 1, name, v.pagu, v.real, (v.count ? v.ikkSum / v.count : 0).toFixed(2)]);
+
         headEl.innerHTML = `
-          <th class="py-3 px-4 rounded-l-xl">NO</th>
+          <th class="py-3 px-4">NO</th>
           <th class="py-3 px-4">BIDANG URUSAN</th>
           <th class="py-3 px-4">PAGU</th>
           <th class="py-3 px-4">REALISASI</th>
-          <th class="py-3 px-4 rounded-r-xl">RATA-RATA IKK</th>
+          <th class="py-3 px-4">RATA-RATA IKK</th>
         `;
 
-        bodyEl.innerHTML = list.map(([name, v], i) => `
-          <tr>
-            <td class="py-2.5 px-4 text-slate-500">${i + 1}</td>
-            <td class="py-2.5 px-4 font-medium">${escapeHtml(name)}</td>
-            <td class="py-2.5 px-4">${formatRp(v.pagu)}</td>
-            <td class="py-2.5 px-4">${formatRp(v.real)}</td>
-            <td class="py-2.5 px-4 font-semibold">${(v.count ? v.ikkSum / v.count : 0).toFixed(2)}%</td>
-          </tr>
-        `).join('') || '<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada data bidang urusan.</td></tr>';
+        bodyEl.innerHTML = list.map(([name, v], i) => {
+          const avgBidang = v.count ? v.ikkSum / v.count : 0;
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-2.5 px-4 text-slate-500">${i + 1}</td>
+              <td class="py-2.5 px-4 font-medium text-slate-900">${escapeHtml(name)}</td>
+              <td class="py-2.5 px-4">${formatRp(v.pagu)}</td>
+              <td class="py-2.5 px-4">${formatRp(v.real)}</td>
+              <td class="py-2.5 px-4 font-bold text-blue-700">${avgBidang.toFixed(2)}%</td>
+            </tr>
+          `;
+        }).join('') || '<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada data bidang urusan.</td></tr>';
         return;
       }
 
-      const rows = state.progKeu.filter((r) => r.triwulan === state.triwulan && matchOpd(r.perangkat_daerah));
+      const rows = state.progKeu
+        .filter((r) => r.triwulan === state.triwulan && matchOpd(r.perangkat_daerah))
+        .filter((r) => !q || normName(`${r.perangkat_daerah} ${r.program} ${r.bidang_urusan}`).includes(q));
       const paguTot = rows.reduce((a, r) => a + toNum(r.pagu), 0);
       const realTot = rows.reduce((a, r) => a + toNum(r.realisasi), 0);
       const pctTot = paguTot > 0 ? (realTot / paguTot) * 100 : 0;
@@ -608,25 +772,47 @@
       subEl.innerHTML = 'Sumber Data: Sheet <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">Prog-Keu</code>';
       badgeEl.textContent = `Serapan: ${pctTot.toFixed(2)}%`;
 
+      state.exportHeaders = ['No', 'Perangkat Daerah', 'Program', 'Pagu', 'Realisasi', 'Capaian IKK (%)'];
+      state.exportRows = rows.map((r, i) => [i + 1, r.perangkat_daerah, r.program || '-', r.pagu, r.realisasi, toNum(r.capaian_ikk).toFixed(2)]);
+
       headEl.innerHTML = `
-        <th class="py-3 px-4 rounded-l-xl">NO</th>
+        <th class="py-3 px-4">NO</th>
         <th class="py-3 px-4">PERANGKAT DAERAH</th>
         <th class="py-3 px-4">PROGRAM</th>
         <th class="py-3 px-4">PAGU</th>
         <th class="py-3 px-4">REALISASI</th>
-        <th class="py-3 px-4 rounded-r-xl">CAPAIAN IKK</th>
+        <th class="py-3 px-4">CAPAIAN IKK</th>
       `;
 
-      bodyEl.innerHTML = rows.slice(0, 150).map((r, i) => `
-        <tr>
+      bodyEl.innerHTML = rows.slice(0, 200).map((r, i) => `
+        <tr class="hover:bg-slate-50/80 transition">
           <td class="py-2.5 px-4 text-slate-500">${i + 1}</td>
           <td class="py-2.5 px-4">${escapeHtml(r.perangkat_daerah)}</td>
-          <td class="py-2.5 px-4 font-medium">${escapeHtml(r.program || '-')}</td>
+          <td class="py-2.5 px-4 font-medium text-slate-900">${escapeHtml(r.program || '-')}</td>
           <td class="py-2.5 px-4">${formatRp(r.pagu)}</td>
           <td class="py-2.5 px-4">${formatRp(r.realisasi)}</td>
-          <td class="py-2.5 px-4 font-semibold">${toNum(r.capaian_ikk).toFixed(2)}%</td>
+          <td class="py-2.5 px-4 font-bold text-blue-700">${toNum(r.capaian_ikk).toFixed(2)}%</td>
         </tr>
-      `).join('') || '<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada data Prog-Keu.</td></tr>';
+      `).join('') || '<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada data Prog-Keu.</td></tr>';
+    }
+
+    function exportActiveTabCsv() {
+      if (!state.exportRows.length) {
+        alert('Tidak ada data untuk diekspor.');
+        return;
+      }
+      const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [
+        state.exportHeaders.map(csvEscape).join(','),
+        ...state.exportRows.map((row) => row.map(csvEscape).join(','))
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${state.activeTab}-${state.selectedOpd.toLowerCase().replace(/\s+/g, '-')}-${state.triwulan.replace(/\s+/g, '')}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     function renderDashboard() {
@@ -638,11 +824,27 @@
       const keuPct = pagu > 0 ? (real / pagu) * 100 : (twRows.length ? twRows.reduce((a, r) => a + toPct(r.pct_keu), 0) / twRows.length : 0);
       const ikkPct = twRows.length ? twRows.reduce((a, r) => a + toNum(r.capaian_ikk), 0) / twRows.length : 0;
 
+      const composite = (ikkPct + keuPct) / 2;
+      const status = statusBadgeMeta(composite);
+      const gap = ikkPct - keuPct;
+      const ikuCount = state.ikuRows.filter((r) => normName(r.perangkat_daerah) === normName(state.selectedOpd)).length;
+      const ikdCount = state.ikdRows.filter((r) => normName(r.perangkat_daerah) === normName(state.selectedOpd)).length;
+
+      document.getElementById('heroOpdName').textContent = state.selectedOpd;
+      document.getElementById('heroStatusBadge').textContent = status.label;
+      document.getElementById('heroGapValue').textContent = `${gap >= 0 ? '+' : ''}${gap.toFixed(2)}%`;
+      document.getElementById('heroIkuCount').textContent = `${ikuCount} Item`;
+      document.getElementById('heroIkdCount').textContent = `${ikdCount} Item`;
+      document.getElementById('heroNarrative').textContent =
+        `Capaian program ${ikkPct.toFixed(1)}% dengan serapan anggaran ${keuPct.toFixed(1)}% (${formatRp(real)} dari ${formatRp(pagu)}).`;
+
       document.getElementById('kpiIkkValue').textContent = `${ikkPct.toFixed(1)}%`;
       document.getElementById('kpiSisaTarget').textContent = `${Math.max(0, 100 - ikkPct).toFixed(2)}%`;
       document.getElementById('kpiKeuValue').textContent = `${keuPct.toFixed(1)}%`;
       document.getElementById('kpiPagu').textContent = formatRp(pagu);
       document.getElementById('kpiReal').textContent = formatRp(real);
+      document.getElementById('ikkBar').style.width = `${Math.max(0, Math.min(100, ikkPct))}%`;
+      document.getElementById('keuBar').style.width = `${Math.max(0, Math.min(100, keuPct))}%`;
 
       setRing('ikkRing', ikkPct);
       setRing('keuRing', keuPct);
@@ -663,12 +865,32 @@
         .map(([name, v]) => ({ name, avg: v.count ? v.sum / v.count : 0 }))
         .sort((a, b) => b.avg - a.avg);
 
-      document.getElementById('top10List').innerHTML = ranked.slice(0, 10).map((item, idx) => `
-        <li class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-50">
-          <span class="truncate"><strong class="text-slate-500 mr-1.5">${idx + 1}.</strong>${escapeHtml(item.name)}</span>
-          <span class="font-bold text-blue-700">${item.avg.toFixed(2)}%</span>
-        </li>
-      `).join('') || '<li class="text-xs text-slate-400">Belum ada data triwulan ini.</li>';
+      const topScore = ranked[0]?.avg || 100;
+      const medals = ['🥇', '🥈', '🥉'];
+
+      document.getElementById('top10List').innerHTML = ranked.slice(0, 10).map((item, idx) => {
+        const isSelected = normName(item.name) === normName(state.selectedOpd);
+        const widthPct = Math.max(4, Math.min(100, (item.avg / topScore) * 100));
+        const rankPrefix = medals[idx] || `<span class="text-slate-500 font-bold">${idx + 1}.</span>`;
+        return `
+          <li
+            onclick="selectPerangkatDaerah('${escapeHtml(item.name).replace(/'/g, "\\'")}')"
+            class="cursor-pointer px-3 py-2 rounded-xl border transition ${
+              isSelected
+                ? 'bg-blue-50/90 border-blue-300 ring-1 ring-blue-300'
+                : 'bg-slate-50/90 border-slate-100 hover:bg-slate-100'
+            }"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="truncate font-medium text-slate-800">${rankPrefix} ${escapeHtml(item.name)}</span>
+              <span class="font-extrabold text-blue-700 shrink-0">${item.avg.toFixed(2)}%</span>
+            </div>
+            <div class="w-full h-1 rounded-full bg-slate-200/80 mt-1.5 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-blue-600 to-emerald-500" style="width:${widthPct}%"></div>
+            </div>
+          </li>
+        `;
+      }).join('') || '<li class="text-xs text-slate-400">Belum ada data triwulan ini.</li>';
 
       const avgAll = ranked.length ? ranked.reduce((a, b) => a + b.avg, 0) / ranked.length : 0;
       document.getElementById('avgAllOpd').textContent = `${avgAll.toFixed(2)}%`;

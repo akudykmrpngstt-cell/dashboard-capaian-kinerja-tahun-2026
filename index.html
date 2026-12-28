@@ -9,7 +9,7 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Chart.js & SheetJS dengan fallback otomatis jika salah satu CDN diblokir -->
+  <!-- Chart.js & SheetJS dengan fallback otomatis jika CDN diblokir -->
   <script>
     (function loadVendorScripts() {
       const vendorLibs = [
@@ -74,15 +74,15 @@
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-lg font-bold text-slate-900">Dashboard Capaian Kinerja Perangkat Daerah</h1>
-        <p class="text-xs text-slate-500">Bapperida Kabupaten Purwakarta • Sumber: SIPD Dalev, Master, IKU-IKD & Prog-Keu</p>
+        <p class="text-xs text-slate-500">Bapperida Kabupaten Purwakarta • Sumber: SIPD Dalev, Master, IKU-IKD &amp; Prog-Keu</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
         <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg" id="triwulanButtons">
-          <button type="button" data-tw="TW I" onclick="selectTriwulan('TW I')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-md">TW I</button>
-          <button type="button" data-tw="TW II" onclick="selectTriwulan('TW II')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-md">TW II</button>
+          <button type="button" data-tw="TW I" onclick="selectTriwulan('TW I')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-md text-slate-700 hover:bg-white">TW I</button>
+          <button type="button" data-tw="TW II" onclick="selectTriwulan('TW II')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-md text-slate-700 hover:bg-white">TW II</button>
           <button type="button" data-tw="TW III" onclick="selectTriwulan('TW III')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-md bg-blue-600 text-white">TW III</button>
-          <button type="button" data-tw="TW IV" onclick="selectTriwulan('TW IV')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-md">TW IV</button>
+          <button type="button" data-tw="TW IV" onclick="selectTriwulan('TW IV')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-md text-slate-700 hover:bg-white">TW IV</button>
         </div>
 
         <button type="button" onclick="openIkuModal()" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-50">
@@ -171,7 +171,7 @@
         <section class="card p-5 md:col-span-2">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h2 class="text-sm font-bold text-slate-800">Tren Capaian Kinerja IKK & Realisasi Keuangan per Triwulan</h2>
+              <h2 class="text-sm font-bold text-slate-800">Tren Capaian Kinerja IKK &amp; Realisasi Keuangan per Triwulan</h2>
               <p class="text-xs text-slate-500">Perbandingan kumulatif Triwulan I s.d. Triwulan IV</p>
             </div>
             <div class="flex items-center gap-4 text-xs">
@@ -208,7 +208,7 @@
     <section id="adminUploadPanel" class="card p-5 hidden">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-          <h2 class="text-sm font-bold text-slate-900">Unggah Massal IKK, Program & Realisasi Keuangan (Admin Bapperida)</h2>
+          <h2 class="text-sm font-bold text-slate-900">Unggah Massal IKK, Program &amp; Realisasi Keuangan (Admin Bapperida)</h2>
           <p class="text-xs text-slate-500">Kolom Excel/CSV: <code>perangkat_daerah</code>, <code>triwulan</code>, <code>program</code>, <code>pagu</code>, <code>realisasi</code>, <code>capaian_ikk</code></p>
         </div>
         <input id="bulkFileInput" type="file" accept=".xlsx,.xls,.csv" onchange="handleBulkFile(event)" class="text-xs" />
@@ -221,7 +221,7 @@
 
     <!-- Tabel Ringkasan IKU-IKD -->
     <section class="card p-5">
-      <h2 class="text-sm font-bold text-slate-800 mb-3">Rekap IKU & IKD</h2>
+      <h2 class="text-sm font-bold text-slate-800 mb-3">Rekap IKU &amp; IKD</h2>
       <div class="overflow-x-auto">
         <table class="w-full text-xs text-left border-collapse">
           <thead>
@@ -293,7 +293,7 @@
 
   <script>
     // Ganti dengan URL Web App Google Apps Script (/exec) Anda
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/REPLACE_WITH_DEPLOYMENT_ID/exec';
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxCqel9Zc_6gTDAV-T0j6PRjLuGtgs5HH4t-Z6YCCRLOe1wZIh7EPv0Wpo1PUZ5fRht0w/exec';
 
     const state = {
       triwulan: 'TW III',
@@ -313,27 +313,45 @@
       return Number.isFinite(n) ? n : 0;
     };
 
+    function isDemoMode() {
+      return !APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('REPLACE_WITH_DEPLOYMENT_ID');
+    }
+
     async function apiGet(action) {
-      if (APPS_SCRIPT_URL.includes('https://script.google.com/macros/s/AKfycbxCqel9Zc_6gTDAV-T0j6PRjLuGtgs5HH4t-Z6YCCRLOe1wZIh7EPv0Wpo1PUZ5fRht0w/exec')) {
-        return getFallbackMockData();
+      if (isDemoMode()) return getFallbackMockData();
+      const url = `${APPS_SCRIPT_URL}?action=${encodeURIComponent(action)}&_=${Date.now()}`;
+      const res = await fetch(url, {
+        method: 'GET',
+        mode: 'cors',
+        redirect: 'follow'
+      });
+      const text = await res.text();
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        throw new Error('Respons bukan JSON (cek Who has access = Anyone pada Web App)');
       }
-      const res = await fetch(`${APPS_SCRIPT_URL}?action=${encodeURIComponent(action)}`, { method: 'GET' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json();
     }
 
     async function apiPost(payload) {
-      if (APPS_SCRIPT_URL.includes('REPLACE_WITH_DEPLOYMENT_ID')) {
+      if (isDemoMode()) {
         return { ok: true, message: 'Mode demo (atur APPS_SCRIPT_URL untuk simpan ke Google Sheets)' };
       }
-      // text/plain menghindari preflight CORS yang sering gagal di Apps Script
       const res = await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
+        mode: 'cors',
+        redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json();
+      const text = await res.text();
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        throw new Error('Respons POST bukan JSON');
+      }
     }
 
     function getFallbackMockData() {
@@ -465,7 +483,6 @@
       document.getElementById('kpiPagu').textContent = formatRp(pagu);
       document.getElementById('kpiReal').textContent = formatRp(real);
 
-      // Ranking 10 besar
       const byOpd = new Map();
       state.progKeu
         .filter((r) => r.triwulan === state.triwulan)
@@ -491,7 +508,6 @@
       const avgAll = ranked.length ? ranked.reduce((a, b) => a + b.avg, 0) / ranked.length : 0;
       document.getElementById('avgAllOpd').textContent = `${avgAll.toFixed(2)}%`;
 
-      // Tabel IKU-IKD
       const ikuRows = state.selectedOpd === '__ALL__'
         ? state.ikuIkd
         : state.ikuIkd.filter((r) => r.perangkat_daerah === state.selectedOpd);
@@ -523,7 +539,7 @@
       if (!code) return;
       try {
         const res = await apiPost({ action: 'verifyAdminCode', code });
-        if (res.valid || APPS_SCRIPT_URL.includes('REPLACE_WITH_DEPLOYMENT_ID')) {
+        if (res.valid || isDemoMode()) {
           state.isAdmin = true;
           state.adminToken = res.token || 'demo-token';
           document.getElementById('adminUploadPanel').classList.remove('hidden');
@@ -554,13 +570,17 @@
 
     async function submitBulkUpload() {
       if (!state.bulkRows.length) return;
-      const res = await apiPost({
-        action: 'uploadBulkProgKeuToSheet',
-        token: state.adminToken,
-        rows: state.bulkRows
-      });
-      alert(res.message || 'Unggah selesai.');
-      await loadInitialData();
+      try {
+        const res = await apiPost({
+          action: 'uploadBulkProgKeuToSheet',
+          token: state.adminToken,
+          rows: state.bulkRows
+        });
+        alert(res.message || 'Unggah selesai.');
+        await loadInitialData();
+      } catch (err) {
+        alert('Gagal unggah massal: ' + err.message);
+      }
     }
 
     function openIkuModal() {
@@ -590,10 +610,14 @@
           capaian: document.getElementById('ikuCapaian').value.trim()
         }
       };
-      const res = await apiPost(payload);
-      alert(res.message || 'Data IKU tersimpan.');
-      closeIkuModal();
-      await loadInitialData();
+      try {
+        const res = await apiPost(payload);
+        alert(res.message || 'Data IKU tersimpan.');
+        closeIkuModal();
+        await loadInitialData();
+      } catch (err) {
+        alert('Gagal menyimpan IKU: ' + err.message);
+      }
     }
 
     async function loadInitialData() {
@@ -606,7 +630,7 @@
         state.ikuIkd = data.ikuIkd || [];
         filterOpdList();
         renderDashboard();
-        banner.textContent = APPS_SCRIPT_URL.includes('REPLACE_WITH_DEPLOYMENT_ID')
+        banner.textContent = isDemoMode()
           ? 'Mode Demo (isi APPS_SCRIPT_URL)'
           : 'Terhubung ke Google Sheets';
       } catch (err) {

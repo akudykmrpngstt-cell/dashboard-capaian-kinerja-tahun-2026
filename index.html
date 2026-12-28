@@ -292,8 +292,8 @@
   </div>
 
   <script>
-    // Ganti dengan URL Web App Google Apps Script (/) Anda
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxCqel9Zc_6gTDAV-T0j6PRjLuGtgs5HH4t-Z6YCCRLOe1wZIh7EPv0Wpo1PUZ5fRht0w/exec';
+    // Menggunakan Serverless Proxy Vercel (/api/gas) untuk menghindari Failed to fetch / CORS
+    const APPS_SCRIPT_URL = '/api/gas';
 
     const state = {
       triwulan: 'TW III',
@@ -313,16 +313,10 @@
       return Number.isFinite(n) ? n : 0;
     };
 
-    function isDemoMode() {
-      return !APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('REPLACE_WITH_DEPLOYMENT_ID');
-    }
-
     async function apiGet(action) {
-      if (isDemoMode()) return getFallbackMockData();
       const url = `${APPS_SCRIPT_URL}?action=${encodeURIComponent(action)}&_=${Date.now()}`;
       const res = await fetch(url, {
         method: 'GET',
-        mode: 'cors',
         redirect: 'follow'
       });
       const text = await res.text();
@@ -335,12 +329,8 @@
     }
 
     async function apiPost(payload) {
-      if (isDemoMode()) {
-        return { ok: true, message: 'Mode demo (atur APPS_SCRIPT_URL untuk simpan ke Google Sheets)' };
-      }
       const res = await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
-        mode: 'cors',
         redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
@@ -352,21 +342,6 @@
       } catch (_) {
         throw new Error('Respons POST bukan JSON');
       }
-    }
-
-    function getFallbackMockData() {
-      return {
-        masterOpd: ['Bapperida', 'BKPSDM', 'Dinas Kesehatan', 'Dinas Pendidikan', 'DPUPR'],
-        progKeu: [
-          { perangkat_daerah: 'Bapperida', triwulan: 'TW III', program: 'Perencanaan Pembangunan', pagu: 5000000000, realisasi: 3800000000, capaian_ikk: 82.5 },
-          { perangkat_daerah: 'Dinas Kesehatan', triwulan: 'TW III', program: 'Pelayanan Kesehatan', pagu: 12000000000, realisasi: 9100000000, capaian_ikk: 78.0 },
-          { perangkat_daerah: 'Dinas Pendidikan', triwulan: 'TW III', program: 'Mutu Pendidikan', pagu: 15000000000, realisasi: 10500000000, capaian_ikk: 71.2 },
-          { perangkat_daerah: 'DPUPR', triwulan: 'TW III', program: 'Infrastruktur Daerah', pagu: 20000000000, realisasi: 13200000000, capaian_ikk: 65.4 }
-        ],
-        ikuIkd: [
-          { perangkat_daerah: 'Bapperida', jenis: 'IKD', indikator: 'Indeks SAKIP Kabupaten', target: 'BB', realisasi: 'BB', capaian: '100%' }
-        ]
-      };
     }
 
     function selectTriwulan(tw) {
@@ -539,9 +514,9 @@
       if (!code) return;
       try {
         const res = await apiPost({ action: 'verifyAdminCode', code });
-        if (res.valid || isDemoMode()) {
+        if (res.valid) {
           state.isAdmin = true;
-          state.adminToken = res.token || 'demo-token';
+          state.adminToken = res.token || '';
           document.getElementById('adminUploadPanel').classList.remove('hidden');
           document.getElementById('adminBtn').textContent = 'Keluar Admin';
         } else {
@@ -620,50 +595,98 @@
       }
     }
 
-      async function loadInitialData() {
+    async function loadInitialData() {
       const banner = document.getElementById('statusBanner');
       banner.textContent = 'Memuat data...';
       try {
         const data = await apiGet('getDashboardData');
-        const normalizeTriwulan = (v) => String(v ?? '').trim().toUpperCase();
+
+        const pickField = (obj, candidates) => {
+          if (!obj || typeof obj !== 'object') return '';
+          for (const key of candidates) {
+            if (obj[key] !== undefined && obj[key] !== null && String(obj[key]).trim() !== '') {
+              return obj[key];
+            }
+          }
+          const entries = Object.entries(obj);
+          for (const cand of candidates) {
+            const target = cand.toLowerCase().replace(/\s+/g, ' ').trim();
+            const found = entries.find(([k, v]) =>
+              k.toLowerCase().replace(/\s+/g, ' ').trim().includes(target) &&
+              v !== undefined && v !== null && String(v).trim() !== ''
+            );
+            if (found) return found[1];
+          }
+          return '';
+        };
+
+        const normalizeTriwulan = (val) => {
+          const s = String(val ?? '').trim().toUpperCase();
+          if (s.includes('IV') || s === '4' || s === 'Q4') return 'TW IV';
+          if (s.includes('III') || s === '3' || s === 'Q3') return 'TW III';
+          if (s.includes('II') || s === '2' || s === 'Q2') return 'TW II';
+          if (s.includes('I') || s === '1' || s === 'Q1') return 'TW I';
+          return s;
+        };
 
         state.masterOpd = Array.from(new Set(
           (data.masterOpd || [])
             .map((item) => typeof item === 'string'
               ? item.trim()
-              : String(item?.perangkat_daerah ?? item?.['Perangkat Daerah'] ?? '').trim())
+              : String(pickField(item, ['perangkat_daerah', 'Perangkat Daerah'])).trim())
             .filter(Boolean)
         ));
 
-        state.progKeu = (data.progKeu || []).map((r) => ({
-          perangkat_daerah: String(r.perangkat_daerah ?? r['Perangkat Daerah'] ?? '').trim(),
-          triwulan: normalizeTriwulan(r.triwulan ?? r['Triwulan']),
-          program: r.program ?? r['Program'] ?? '',
-          pagu: r.pagu ?? r['Pagu'] ?? 0,
-          realisasi: r.realisasi ?? r['Realisasi'] ?? 0,
-          capaian_ikk: r.capaian_ikk ?? r['Capaian IKK'] ?? 0
-        }));
+        state.progKeu = (data.progKeu || [])
+          .map((r) => {
+            const opd = String(pickField(r, ['perangkat_daerah', 'Perangkat Daerah'])).trim();
+            const program = String(pickField(r, ['program', 'Program'])).trim();
+            const rawTw = pickField(r, [
+              'triwulan',
+              'Triwulan',
+              'Tingkat Capaian Program\n(data SIPD Dalev)',
+              'Tingkat Capaian Program'
+            ]);
+            const pagu = pickField(r, ['pagu', 'Pagu', 'Pagu Anggaran', 'Anggaran']);
+            const realisasi = pickField(r, ['realisasi', 'Realisasi', 'Realisasi Keuangan']);
+            const capaianIkk = pickField(r, [
+              'capaian_ikk',
+              'Capaian IKK',
+              'Capaian',
+              'Tingkat Capaian',
+              'Realisasi IKK'
+            ]);
 
-        state.ikuIkd = (data.ikuIkd || []).map((r) => ({
-          perangkat_daerah: String(r.perangkat_daerah ?? r['Perangkat Daerah'] ?? '').trim(),
-          jenis: r.jenis ?? r['Jenis'] ?? 'IKU',
-          indikator: r.indikator ?? r['Indikator'] ?? r['Sasaran / Indikator'] ?? '',
-          target: r.target ?? r['Target'] ?? '',
-          realisasi: r.realisasi ?? r['Realisasi'] ?? '',
-          capaian: r.capaian ?? r['Capaian'] ?? ''
-        }));
+            return {
+              perangkat_daerah: opd,
+              triwulan: normalizeTriwulan(rawTw),
+              program,
+              pagu,
+              realisasi,
+              capaian_ikk: capaianIkk
+            };
+          })
+          .filter((r) => r.perangkat_daerah || r.program);
+
+        state.ikuIkd = (data.ikuIkd || [])
+          .map((r) => ({
+            perangkat_daerah: String(pickField(r, ['perangkat_daerah', 'Perangkat Daerah'])).trim(),
+            jenis: String(pickField(r, ['jenis', 'Jenis']) || 'IKU').trim(),
+            indikator: String(pickField(r, ['indikator', 'Indikator', 'Sasaran Strategis', 'Sasaran / Indikator'])).trim(),
+            target: String(pickField(r, ['target', 'Target'])).trim(),
+            realisasi: String(pickField(r, ['realisasi', 'Realisasi'])).trim(),
+            capaian: String(pickField(r, ['capaian', 'Capaian', 'Tingkat Capaian'])).trim()
+          }))
+          .filter((r) => r.perangkat_daerah || r.indikator);
 
         filterOpdList();
         renderDashboard();
-        banner.textContent = isDemoMode()
-          ? 'Mode Demo (isi APPS_SCRIPT_URL)'
-          : 'Terhubung ke Google Sheets';
+        banner.textContent = `Terhubung (${state.progKeu.length} baris Prog-Keu, ${state.ikuIkd.length} IKU-IKD)`;
       } catch (err) {
         banner.textContent = 'Gagal memuat data: ' + err.message;
         renderDashboard();
       }
     }
-
 
     window.addEventListener('DOMContentLoaded', async () => {
       await window.__vendorReady;

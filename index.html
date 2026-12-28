@@ -5,62 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dashboard Capaian Kinerja Perangkat Daerah — Kabupaten Purwakarta</title>
   <link rel="icon" href="data:," />
-
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <script>
-    (function loadVendorScripts() {
-      const vendorLibs = [
-        {
-          globalName: 'Chart',
-          urls: [
-            'https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js',
-            'https://unpkg.com/chart.js@4.4.7/dist/chart.umd.min.js',
-            'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.7/chart.umd.min.js'
-          ]
-        },
-        {
-          globalName: 'XLSX',
-          urls: [
-            'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
-            'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js',
-            'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'
-          ]
-        }
-      ];
-
-      function injectScript(url) {
-        return new Promise((resolve, reject) => {
-          const s = document.createElement('script');
-          s.src = url;
-          s.async = false;
-          s.crossOrigin = 'anonymous';
-          s.referrerPolicy = 'no-referrer';
-          s.onload = () => resolve(url);
-          s.onerror = () => reject(new Error('Failed: ' + url));
-          document.head.appendChild(s);
-        });
-      }
-
-      window.__vendorReady = Promise.all(
-        vendorLibs.map(async (lib) => {
-          for (const url of lib.urls) {
-            try {
-              await injectScript(url);
-              if (window[lib.globalName]) return lib.globalName;
-            } catch (_) {}
-          }
-          return null;
-        })
-      );
-    })();
-  </script>
-
   <style>
     body { background-color: #f8fafc; color: #0f172a; }
     .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
-    .chart-box { position: relative; width: 100%; min-height: 220px; }
-    .doughnut-box { position: relative; width: 100%; height: 180px; }
   </style>
 </head>
 <body class="min-h-screen">
@@ -74,8 +22,8 @@
       <div class="flex flex-wrap items-center gap-2">
         <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg" id="triwulanButtons">
           <button type="button" data-tw="TW I" onclick="selectTriwulan('TW I')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-md text-slate-700 hover:bg-white">TW I</button>
-          <button type="button" data-tw="TW II" onclick="selectTriwulan('TW II')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-md text-slate-700 hover:bg-white">TW II</button>
-          <button type="button" data-tw="TW III" onclick="selectTriwulan('TW III')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-md bg-blue-600 text-white">TW III</button>
+          <button type="button" data-tw="TW II" onclick="selectTriwulan('TW II')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-md bg-blue-600 text-white">TW II</button>
+          <button type="button" data-tw="TW III" onclick="selectTriwulan('TW III')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-md text-slate-700 hover:bg-white">TW III</button>
           <button type="button" data-tw="TW IV" onclick="selectTriwulan('TW IV')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-md text-slate-700 hover:bg-white">TW IV</button>
         </div>
 
@@ -115,13 +63,16 @@
           <div class="flex items-start justify-between">
             <div>
               <h2 class="text-sm font-bold text-slate-800">Capaian Kinerja IKK</h2>
-              <p class="text-xs text-slate-500">Tingkat Capaian Program (<span class="tw-label">TW III</span>)</p>
+              <p class="text-xs text-slate-500">Tingkat Capaian Program (<span class="tw-label">TW II</span>)</p>
             </div>
-            <span class="tw-label px-2 py-0.5 text-xs font-semibold rounded bg-blue-50 text-blue-700">TW III</span>
+            <span class="tw-label px-2 py-0.5 text-xs font-semibold rounded bg-blue-50 text-blue-700">TW II</span>
           </div>
 
-          <div class="doughnut-box my-2">
-            <canvas id="ikkDoughnutChart"></canvas>
+          <div class="relative w-44 h-44 mx-auto my-2 flex items-center justify-center">
+            <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+              <circle cx="60" cy="60" r="48" fill="none" stroke="#e2e8f0" stroke-width="14" />
+              <circle id="ikkRing" cx="60" cy="60" r="48" fill="none" stroke="#2563eb" stroke-width="14" stroke-linecap="round" stroke-dasharray="301.59" stroke-dashoffset="301.59" />
+            </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
               <span id="kpiIkkValue" class="text-2xl font-extrabold text-slate-900">0.0%</span>
               <span class="text-[11px] text-slate-500">Tercapai</span>
@@ -138,13 +89,16 @@
           <div class="flex items-start justify-between">
             <div>
               <h2 class="text-sm font-bold text-slate-800">% Realisasi Keuangan</h2>
-              <p class="text-xs text-slate-500">Serapan Pagu Anggaran (<span class="tw-label">TW III</span>)</p>
+              <p class="text-xs text-slate-500">Serapan Pagu Anggaran (<span class="tw-label">TW II</span>)</p>
             </div>
-            <span class="tw-label px-2 py-0.5 text-xs font-semibold rounded bg-emerald-50 text-emerald-700">TW III</span>
+            <span class="tw-label px-2 py-0.5 text-xs font-semibold rounded bg-emerald-50 text-emerald-700">TW II</span>
           </div>
 
-          <div class="doughnut-box my-2">
-            <canvas id="keuDoughnutChart"></canvas>
+          <div class="relative w-44 h-44 mx-auto my-2 flex items-center justify-center">
+            <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+              <circle cx="60" cy="60" r="48" fill="none" stroke="#e2e8f0" stroke-width="14" />
+              <circle id="keuRing" cx="60" cy="60" r="48" fill="none" stroke="#10b981" stroke-width="14" stroke-linecap="round" stroke-dasharray="301.59" stroke-dashoffset="301.59" />
+            </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
               <span id="kpiKeuValue" class="text-2xl font-extrabold text-slate-900">0.0%</span>
               <span class="text-[11px] text-slate-500">Terealisasi</span>
@@ -168,9 +122,7 @@
               <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Realisasi Keuangan (%)</span>
             </div>
           </div>
-          <div class="chart-box h-64">
-            <canvas id="trendChart"></canvas>
-          </div>
+          <div id="trendBars" class="grid grid-cols-4 gap-4 items-end h-56 pt-6 border-b border-slate-200 px-2"></div>
         </section>
       </div>
 
@@ -179,7 +131,7 @@
           <div class="flex items-center justify-between mb-3">
             <div>
               <h2 class="text-sm font-bold text-slate-800">10 Besar Perangkat Daerah Terbaik</h2>
-              <p class="text-xs text-slate-500">Peringkat berdasarkan Rata-Rata Capaian Kinerja (<span class="tw-label">TW III</span>)</p>
+              <p class="text-xs text-slate-500">Peringkat berdasarkan Rata-Rata Capaian Kinerja (<span class="tw-label">TW II</span>)</p>
             </div>
           </div>
           <ol id="top10List" class="space-y-2 text-sm"></ol>
@@ -195,12 +147,12 @@
     <section id="adminUploadPanel" class="card p-5 hidden">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-          <h2 class="text-sm font-bold text-slate-900">Unggah Massal IKK, Program &amp; Realisasi Keuangan (Admin Bapperida)</h2>
-          <p class="text-xs text-slate-500">Kolom Excel/CSV: <code>perangkat_daerah</code>, <code>triwulan</code>, <code>program</code>, <code>pagu</code>, <code>realisasi</code>, <code>capaian_ikk</code></p>
+          <h2 class="text-sm font-bold text-slate-900">Unggah Massal CSV IKK, Program &amp; Realisasi Keuangan</h2>
+          <p class="text-xs text-slate-500">Kolom CSV: <code>perangkat_daerah,triwulan,program,pagu,realisasi,capaian_ikk</code></p>
         </div>
-        <input id="bulkFileInput" type="file" accept=".xlsx,.xls,.csv" onchange="handleBulkFile(event)" class="text-xs" />
+        <input id="bulkFileInput" type="file" accept=".csv" onchange="handleBulkCsv(event)" class="text-xs" />
       </div>
-      <div id="bulkPreviewInfo" class="text-xs text-slate-600 mb-3">Belum ada file dipilih.</div>
+      <div id="bulkPreviewInfo" class="text-xs text-slate-600 mb-3">Belum ada file CSV dipilih.</div>
       <button type="button" id="btnSubmitBulk" onclick="submitBulkUpload()" disabled class="px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white disabled:opacity-40">
         Simpan ke Sheet Prog-Keu
       </button>
@@ -278,23 +230,22 @@
 
   <script>
     const APPS_SCRIPT_URL = '/api/gas';
+    const CIRCUMFERENCE = 2 * Math.PI * 48;
 
     const state = {
-      triwulan: 'TW III',
+      triwulan: 'TW II',
       selectedOpd: '__ALL__',
       isAdmin: false,
       adminToken: '',
       masterOpd: [],
       progKeu: [],
       ikuIkd: [],
-      bulkRows: [],
-      charts: { ikk: null, keu: null, trend: null }
+      bulkRows: []
     };
 
+    const normName = (s) => String(s ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
     const formatRp = (n) => new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      maximumFractionDigits: 0
+      style: 'currency', currency: 'IDR', maximumFractionDigits: 0
     }).format(Number(n) || 0);
 
     const toNum = (v) => {
@@ -303,9 +254,7 @@
       if (!raw) return 0;
       const cleaned = raw.includes(',') && raw.includes('.')
         ? raw.replace(/\./g, '').replace(',', '.')
-        : raw.includes(',')
-          ? raw.replace(',', '.')
-          : raw.replace(/[^0-9.-]+/g, '');
+        : raw.includes(',') ? raw.replace(',', '.') : raw.replace(/[^0-9.-]+/g, '');
       const n = parseFloat(cleaned.replace(/[^0-9.-]+/g, ''));
       return Number.isFinite(n) ? n : 0;
     };
@@ -315,32 +264,28 @@
       return n > 0 && n <= 1 ? n * 100 : n;
     };
 
+    const escapeHtml = (str) => String(str ?? '').replace(/[&<>"']/g, (m) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+
     async function apiGet(action) {
-      const url = `${APPS_SCRIPT_URL}?action=${encodeURIComponent(action)}&_=${Date.now()}`;
-      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+      const res = await fetch(`${APPS_SCRIPT_URL}?action=${encodeURIComponent(action)}&_=${Date.now()}`, {
+        method: 'GET', redirect: 'follow'
+      });
       const text = await res.text();
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      try {
-        return JSON.parse(text);
-      } catch (_) {
-        throw new Error('Respons bukan JSON (cek Who has access = Anyone pada Web App)');
-      }
+      return JSON.parse(text);
     }
 
     async function apiPost(payload) {
       const res = await fetch(APPS_SCRIPT_URL, {
-        method: 'POST',
-        redirect: 'follow',
+        method: 'POST', redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
       const text = await res.text();
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      try {
-        return JSON.parse(text);
-      } catch (_) {
-        throw new Error('Respons POST bukan JSON');
-      }
+      return JSON.parse(text);
     }
 
     function selectTriwulan(tw) {
@@ -371,104 +316,62 @@
       renderDashboard();
     }
 
-    function escapeHtml(str) {
-      return String(str ?? '').replace(/[&<>"']/g, (m) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
+    function setRing(elId, pct) {
+      const el = document.getElementById(elId);
+      const clamped = Math.max(0, Math.min(100, toNum(pct)));
+      el.setAttribute('stroke-dasharray', String(CIRCUMFERENCE));
+      el.setAttribute('stroke-dashoffset', String(CIRCUMFERENCE * (1 - clamped / 100)));
     }
 
-    function updateDoughnutCharts(ikkPct, keuPct) {
-      if (typeof window.Chart === 'undefined') return;
-      const clampedIkk = Math.max(0, Math.min(100, toNum(ikkPct)));
-      const clampedKeu = Math.max(0, Math.min(100, toNum(keuPct)));
-
-      const buildDoughnut = (key, canvasId, value, color) => {
-        const canvas = document.getElementById(canvasId);
-        if (!canvas) return;
-        if (state.charts[key]) state.charts[key].destroy();
-        state.charts[key] = new window.Chart(canvas.getContext('2d'), {
-          type: 'doughnut',
-          data: {
-            labels: ['Tercapai', 'Sisa'],
-            datasets: [{ data: [value, Math.max(0, 100 - value)], backgroundColor: [color, '#e2e8f0'], borderWidth: 0 }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '76%',
-            plugins: { legend: { display: false } }
-          }
-        });
-      };
-
-      buildDoughnut('ikk', 'ikkDoughnutChart', clampedIkk, '#2563eb');
-      buildDoughnut('keu', 'keuDoughnutChart', clampedKeu, '#10b981');
-    }
-
-    function updateTrendChart(rowsForScope) {
-      if (typeof window.Chart === 'undefined') return;
-      const canvas = document.getElementById('trendChart');
-      if (!canvas) return;
-
+    function renderTrendBars(rowsForScope) {
       const quarters = ['TW I', 'TW II', 'TW III', 'TW IV'];
       const hasQuarterTag = rowsForScope.some((r) => Boolean(r.triwulan));
 
-      const ikkSeries = quarters.map((tw) => {
+      const html = quarters.map((tw) => {
         const list = hasQuarterTag ? rowsForScope.filter((r) => r.triwulan === tw) : rowsForScope;
-        if (!list.length) return 0;
-        return list.reduce((acc, r) => acc + toNum(r.capaian_ikk), 0) / list.length;
-      });
-      const keuSeries = quarters.map((tw) => {
-        const list = hasQuarterTag ? rowsForScope.filter((r) => r.triwulan === tw) : rowsForScope;
-        const pagu = list.reduce((acc, r) => acc + toNum(r.pagu), 0);
-        const real = list.reduce((acc, r) => acc + toNum(r.realisasi), 0);
-        if (pagu > 0) return (real / pagu) * 100;
-        if (!list.length) return 0;
-        return list.reduce((acc, r) => acc + toPct(r.pct_keu), 0) / list.length;
-      });
+        const ikk = list.length ? list.reduce((a, r) => a + toNum(r.capaian_ikk), 0) / list.length : 0;
+        const pagu = list.reduce((a, r) => a + toNum(r.pagu), 0);
+        const real = list.reduce((a, r) => a + toNum(r.realisasi), 0);
+        const keu = pagu > 0 ? (real / pagu) * 100 : (list.length ? list.reduce((a, r) => a + toPct(r.pct_keu), 0) / list.length : 0);
 
-      if (state.charts.trend) state.charts.trend.destroy();
-      state.charts.trend = new window.Chart(canvas.getContext('2d'), {
-        type: 'bar',
-        data: {
-          labels: quarters,
-          datasets: [
-            { label: 'Capaian IKK (%)', data: ikkSeries, backgroundColor: '#2563eb', borderRadius: 6 },
-            { label: 'Realisasi Keuangan (%)', data: keuSeries, backgroundColor: '#10b981', borderRadius: 6 }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: { y: { beginAtZero: true, max: 120 } }
-        }
-      });
+        const hIkk = Math.max(4, Math.min(100, ikk));
+        const hKeu = Math.max(4, Math.min(100, keu));
+
+        return `
+          <div class="flex flex-col items-center h-full justify-end gap-1">
+            <div class="flex items-end gap-1.5 h-40 w-full justify-center">
+              <div title="IKK ${ikk.toFixed(1)}%" class="w-5 bg-blue-600 rounded-t" style="height:${hIkk}%"></div>
+              <div title="Keu ${keu.toFixed(1)}%" class="w-5 bg-emerald-500 rounded-t" style="height:${hKeu}%"></div>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-600">${tw}</span>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('trendBars').innerHTML = html;
     }
 
     function renderDashboard() {
       const scopeRows = state.selectedOpd === '__ALL__'
         ? state.progKeu
-        : state.progKeu.filter((r) => r.perangkat_daerah === state.selectedOpd);
+        : state.progKeu.filter((r) => normName(r.perangkat_daerah) === normName(state.selectedOpd));
 
       const hasQuarterTag = scopeRows.some((r) => Boolean(r.triwulan));
-      const twRows = hasQuarterTag
-        ? scopeRows.filter((r) => r.triwulan === state.triwulan)
-        : scopeRows;
+      const twRows = hasQuarterTag ? scopeRows.filter((r) => r.triwulan === state.triwulan) : scopeRows;
 
       const pagu = twRows.reduce((a, r) => a + toNum(r.pagu), 0);
       const real = twRows.reduce((a, r) => a + toNum(r.realisasi), 0);
-      const keuPct = pagu > 0
-        ? (real / pagu) * 100
-        : (twRows.length ? twRows.reduce((a, r) => a + toPct(r.pct_keu), 0) / twRows.length : 0);
-      const ikkPct = twRows.length
-        ? twRows.reduce((a, r) => a + toNum(r.capaian_ikk), 0) / twRows.length
-        : 0;
+      const keuPct = pagu > 0 ? (real / pagu) * 100 : (twRows.length ? twRows.reduce((a, r) => a + toPct(r.pct_keu), 0) / twRows.length : 0);
+      const ikkPct = twRows.length ? twRows.reduce((a, r) => a + toNum(r.capaian_ikk), 0) / twRows.length : 0;
 
       document.getElementById('kpiIkkValue').textContent = `${ikkPct.toFixed(1)}%`;
       document.getElementById('kpiSisaTarget').textContent = `${Math.max(0, 100 - ikkPct).toFixed(2)}%`;
       document.getElementById('kpiKeuValue').textContent = `${keuPct.toFixed(1)}%`;
       document.getElementById('kpiPagu').textContent = formatRp(pagu);
       document.getElementById('kpiReal').textContent = formatRp(real);
+
+      setRing('ikkRing', ikkPct);
+      setRing('keuRing', keuPct);
+      renderTrendBars(scopeRows);
 
       const hasGlobalQuarter = state.progKeu.some((r) => Boolean(r.triwulan));
       const rankSource = hasGlobalQuarter
@@ -499,7 +402,7 @@
 
       const ikuRows = state.selectedOpd === '__ALL__'
         ? state.ikuIkd
-        : state.ikuIkd.filter((r) => r.perangkat_daerah === state.selectedOpd);
+        : state.ikuIkd.filter((r) => normName(r.perangkat_daerah) === normName(state.selectedOpd));
 
       document.getElementById('ikuTableBody').innerHTML = ikuRows.slice(0, 100).map((r) => `
         <tr>
@@ -511,9 +414,6 @@
           <td class="py-2 font-semibold">${escapeHtml(r.capaian)}</td>
         </tr>
       `).join('') || '<tr><td colspan="6" class="py-4 text-center text-slate-400">Tidak ada data IKU-IKD terstruktur.</td></tr>';
-
-      updateDoughnutCharts(ikkPct, keuPct);
-      updateTrendChart(scopeRows);
     }
 
     async function handleAdminButton() {
@@ -541,18 +441,19 @@
       }
     }
 
-    async function handleBulkFile(event) {
-      await window.__vendorReady;
+    async function handleBulkCsv(event) {
       const file = event.target.files?.[0];
       if (!file) return;
-      if (typeof window.XLSX === 'undefined') {
-        alert('Library SheetJS (XLSX) belum termuat.');
-        return;
-      }
-      const buf = await file.arrayBuffer();
-      const wb = window.XLSX.read(buf, { type: 'array' });
-      const sheet = wb.Sheets[wb.SheetNames[0]];
-      state.bulkRows = window.XLSX.utils.sheet_to_json(sheet);
+      const text = await file.text();
+      const lines = text.split(/\r?\n/).filter((l) => l.trim());
+      if (lines.length < 2) return;
+      const headers = lines[0].split(',').map((h) => h.trim());
+      state.bulkRows = lines.slice(1).map((line) => {
+        const cols = line.split(',');
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = (cols[i] ?? '').trim(); });
+        return obj;
+      });
       document.getElementById('bulkPreviewInfo').textContent = `Terbaca ${state.bulkRows.length} baris dari ${file.name}.`;
       document.getElementById('btnSubmitBulk').disabled = state.bulkRows.length === 0;
     }
@@ -560,11 +461,7 @@
     async function submitBulkUpload() {
       if (!state.bulkRows.length) return;
       try {
-        const res = await apiPost({
-          action: 'uploadBulkProgKeuToSheet',
-          token: state.adminToken,
-          rows: state.bulkRows
-        });
+        const res = await apiPost({ action: 'uploadBulkProgKeuToSheet', token: state.adminToken, rows: state.bulkRows });
         alert(res.message || 'Unggah selesai.');
         await loadInitialData();
       } catch (err) {
@@ -618,9 +515,7 @@
         const pickField = (obj, candidates) => {
           if (!obj || typeof obj !== 'object') return '';
           for (const key of candidates) {
-            if (obj[key] !== undefined && obj[key] !== null && String(obj[key]).trim() !== '') {
-              return obj[key];
-            }
+            if (obj[key] !== undefined && obj[key] !== null && String(obj[key]).trim() !== '') return obj[key];
           }
           const entries = Object.entries(obj);
           for (const cand of candidates) {
@@ -646,28 +541,31 @@
 
         state.masterOpd = Array.from(new Set(
           (data.masterOpd || [])
-            .map((item) => typeof item === 'string'
-              ? item.trim()
-              : String(pickField(item, ['perangkat_daerah', 'Perangkat Daerah'])).trim())
+            .map((item) => typeof item === 'string' ? item.trim() : String(pickField(item, ['perangkat_daerah', 'Perangkat Daerah'])).trim())
             .filter(Boolean)
         ));
 
+        let lastOpd = '';
         state.progKeu = (data.progKeu || [])
-          .map((r) => ({
-            perangkat_daerah: String(pickField(r, ['perangkat_daerah', 'Perangkat Daerah'])).trim(),
-            triwulan: normalizeTriwulan(pickField(r, ['triwulan', 'Triwulan'])),
-            program: String(pickField(r, ['program', 'Program', 'Bidang Urusan'])).trim(),
-            pagu: pickField(r, ['Pagu Perangkat Daerah', 'pagu', 'Pagu', 'Pagu Anggaran']),
-            realisasi: pickField(r, ['Realisasi Keuangan', 'realisasi', 'Realisasi']),
-            pct_keu: pickField(r, ['% Realisasi Keuangan', 'Real_Keu']),
-            capaian_ikk: pickField(r, [
-              'Tingkat Capaian Program\n(data SIPD Dalev)',
-              'Tingkat Capaian Program',
-              'Real_IKK',
-              'Capaian_Kinerja',
-              'capaian_ikk'
-            ])
-          }))
+          .map((r) => {
+            const rawOpd = String(pickField(r, ['perangkat_daerah', 'Perangkat Daerah', 'OPD'])).trim();
+            if (rawOpd) lastOpd = rawOpd;
+            return {
+              perangkat_daerah: rawOpd || lastOpd,
+              triwulan: normalizeTriwulan(pickField(r, ['triwulan', 'Triwulan'])),
+              program: String(pickField(r, ['program', 'Program', 'Bidang Urusan'])).trim(),
+              pagu: pickField(r, ['Pagu Perangkat Daerah', 'pagu', 'Pagu', 'Pagu Anggaran']),
+              realisasi: pickField(r, ['Realisasi Keuangan', 'realisasi', 'Realisasi']),
+              pct_keu: pickField(r, ['% Realisasi Keuangan', 'Real_Keu']),
+              capaian_ikk: pickField(r, [
+                'Tingkat Capaian Program\n(data SIPD Dalev)',
+                'Tingkat Capaian Program',
+                'Real_IKK',
+                'Capaian_Kinerja',
+                'capaian_ikk'
+              ])
+            };
+          })
           .filter((r) => r.perangkat_daerah || r.program || toNum(r.pagu) > 0 || toNum(r.capaian_ikk) > 0);
 
         state.ikuIkd = (data.ikuIkd || [])
@@ -690,10 +588,7 @@
       }
     }
 
-    window.addEventListener('DOMContentLoaded', async () => {
-      await window.__vendorReady;
-      await loadInitialData();
-    });
+    window.addEventListener('DOMContentLoaded', loadInitialData);
   </script>
 </body>
 </html>

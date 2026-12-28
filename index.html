@@ -21,8 +21,8 @@
 
       <div class="flex flex-wrap items-center gap-2">
         <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg" id="triwulanButtons">
-          <button type="button" data-tw="TW I" onclick="selectTriwulan('TW I')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-md text-slate-700 hover:bg-white">TW I</button>
-          <button type="button" data-tw="TW II" onclick="selectTriwulan('TW II')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-md bg-blue-600 text-white">TW II</button>
+          <button type="button" data-tw="TW I" onclick="selectTriwulan('TW I')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-md bg-blue-600 text-white">TW I</button>
+          <button type="button" data-tw="TW II" onclick="selectTriwulan('TW II')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-md text-slate-700 hover:bg-white">TW II</button>
           <button type="button" data-tw="TW III" onclick="selectTriwulan('TW III')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-md text-slate-700 hover:bg-white">TW III</button>
           <button type="button" data-tw="TW IV" onclick="selectTriwulan('TW IV')" class="tw-btn px-2.5 py-1 text-xs font-semibold rounded-md text-slate-700 hover:bg-white">TW IV</button>
         </div>
@@ -63,9 +63,9 @@
           <div class="flex items-start justify-between">
             <div>
               <h2 class="text-sm font-bold text-slate-800">Capaian Kinerja IKK</h2>
-              <p class="text-xs text-slate-500">Tingkat Capaian Program (<span class="tw-label">TW II</span>)</p>
+              <p class="text-xs text-slate-500">Tingkat Capaian Program (<span class="tw-label">TW I</span>)</p>
             </div>
-            <span class="tw-label px-2 py-0.5 text-xs font-semibold rounded bg-blue-50 text-blue-700">TW II</span>
+            <span class="tw-label px-2 py-0.5 text-xs font-semibold rounded bg-blue-50 text-blue-700">TW I</span>
           </div>
 
           <div class="relative w-44 h-44 mx-auto my-2 flex items-center justify-center">
@@ -89,9 +89,9 @@
           <div class="flex items-start justify-between">
             <div>
               <h2 class="text-sm font-bold text-slate-800">% Realisasi Keuangan</h2>
-              <p class="text-xs text-slate-500">Serapan Pagu Anggaran (<span class="tw-label">TW II</span>)</p>
+              <p class="text-xs text-slate-500">Serapan Pagu Anggaran (<span class="tw-label">TW I</span>)</p>
             </div>
-            <span class="tw-label px-2 py-0.5 text-xs font-semibold rounded bg-emerald-50 text-emerald-700">TW II</span>
+            <span class="tw-label px-2 py-0.5 text-xs font-semibold rounded bg-emerald-50 text-emerald-700">TW I</span>
           </div>
 
           <div class="relative w-44 h-44 mx-auto my-2 flex items-center justify-center">
@@ -131,7 +131,7 @@
           <div class="flex items-center justify-between mb-3">
             <div>
               <h2 class="text-sm font-bold text-slate-800">10 Besar Perangkat Daerah Terbaik</h2>
-              <p class="text-xs text-slate-500">Peringkat berdasarkan Rata-Rata Capaian Kinerja (<span class="tw-label">TW II</span>)</p>
+              <p class="text-xs text-slate-500">Peringkat berdasarkan Rata-Rata Capaian Kinerja (<span class="tw-label">TW I</span>)</p>
             </div>
           </div>
           <ol id="top10List" class="space-y-2 text-sm"></ol>
@@ -233,7 +233,7 @@
     const CIRCUMFERENCE = 2 * Math.PI * 48;
 
     const state = {
-      triwulan: 'TW II',
+      triwulan: 'TW I',
       selectedOpd: '__ALL__',
       isAdmin: false,
       adminToken: '',
@@ -325,17 +325,15 @@
 
     function renderTrendBars(rowsForScope) {
       const quarters = ['TW I', 'TW II', 'TW III', 'TW IV'];
-      const hasQuarterTag = rowsForScope.some((r) => Boolean(r.triwulan));
-
       const html = quarters.map((tw) => {
-        const list = hasQuarterTag ? rowsForScope.filter((r) => r.triwulan === tw) : rowsForScope;
+        const list = rowsForScope.filter((r) => r.triwulan === tw);
         const ikk = list.length ? list.reduce((a, r) => a + toNum(r.capaian_ikk), 0) / list.length : 0;
         const pagu = list.reduce((a, r) => a + toNum(r.pagu), 0);
         const real = list.reduce((a, r) => a + toNum(r.realisasi), 0);
         const keu = pagu > 0 ? (real / pagu) * 100 : (list.length ? list.reduce((a, r) => a + toPct(r.pct_keu), 0) / list.length : 0);
 
-        const hIkk = Math.max(4, Math.min(100, ikk));
-        const hKeu = Math.max(4, Math.min(100, keu));
+        const hIkk = Math.max(2, Math.min(100, ikk));
+        const hKeu = Math.max(2, Math.min(100, keu));
 
         return `
           <div class="flex flex-col items-center h-full justify-end gap-1">
@@ -355,8 +353,7 @@
         ? state.progKeu
         : state.progKeu.filter((r) => normName(r.perangkat_daerah) === normName(state.selectedOpd));
 
-      const hasQuarterTag = scopeRows.some((r) => Boolean(r.triwulan));
-      const twRows = hasQuarterTag ? scopeRows.filter((r) => r.triwulan === state.triwulan) : scopeRows;
+      const twRows = scopeRows.filter((r) => r.triwulan === state.triwulan);
 
       const pagu = twRows.reduce((a, r) => a + toNum(r.pagu), 0);
       const real = twRows.reduce((a, r) => a + toNum(r.realisasi), 0);
@@ -373,10 +370,9 @@
       setRing('keuRing', keuPct);
       renderTrendBars(scopeRows);
 
-      const hasGlobalQuarter = state.progKeu.some((r) => Boolean(r.triwulan));
-      const rankSource = hasGlobalQuarter
-        ? state.progKeu.filter((r) => r.triwulan === state.triwulan && r.perangkat_daerah)
-        : state.progKeu.filter((r) => r.perangkat_daerah);
+      const rankSource = state.progKeu.filter(
+        (r) => r.triwulan === state.triwulan && r.perangkat_daerah
+      );
 
       const byOpd = new Map();
       rankSource.forEach((r) => {
@@ -536,7 +532,7 @@
           if (s.includes('III') || s === '3' || s === 'Q3') return 'TW III';
           if (s.includes('II') || s === '2' || s === 'Q2') return 'TW II';
           if (s.includes('I') || s === '1' || s === 'Q1') return 'TW I';
-          return s;
+          return '';
         };
 
         state.masterOpd = Array.from(new Set(
@@ -546,27 +542,46 @@
         ));
 
         let lastOpd = '';
+        let lastTriwulan = '';
+
         state.progKeu = (data.progKeu || [])
           .map((r) => {
             const rawOpd = String(pickField(r, ['perangkat_daerah', 'Perangkat Daerah', 'OPD'])).trim();
             if (rawOpd) lastOpd = rawOpd;
+
+            const rawTw = pickField(r, [
+              'triwulan',
+              'Triwulan',
+              'Tingkat Capaian Program\n(data SIPD Dalev)',
+              'Tingkat Capaian Program'
+            ]);
+            const normTw = normalizeTriwulan(rawTw);
+            if (normTw) lastTriwulan = normTw;
+
+            const pagu = pickField(r, ['Pagu Perangkat Daerah', 'pagu', 'Pagu', 'Pagu Anggaran']);
+            const realisasi = pickField(r, ['Realisasi Keuangan', 'realisasi', 'Realisasi']);
+            const capaianIkk = pickField(r, [
+              'Real_IKK',
+              'Capaian_Kinerja',
+              'capaian_ikk',
+              'Tingkat Capaian Program'
+            ]);
+
+            const hasNumericPayload =
+              toNum(pagu) > 0 || toNum(realisasi) > 0 || toNum(capaianIkk) > 0;
+
             return {
+              _hasPayload: hasNumericPayload,
               perangkat_daerah: rawOpd || lastOpd,
-              triwulan: normalizeTriwulan(pickField(r, ['triwulan', 'Triwulan'])),
+              triwulan: normTw || lastTriwulan,
               program: String(pickField(r, ['program', 'Program', 'Bidang Urusan'])).trim(),
-              pagu: pickField(r, ['Pagu Perangkat Daerah', 'pagu', 'Pagu', 'Pagu Anggaran']),
-              realisasi: pickField(r, ['Realisasi Keuangan', 'realisasi', 'Realisasi']),
+              pagu,
+              realisasi,
               pct_keu: pickField(r, ['% Realisasi Keuangan', 'Real_Keu']),
-              capaian_ikk: pickField(r, [
-                'Tingkat Capaian Program\n(data SIPD Dalev)',
-                'Tingkat Capaian Program',
-                'Real_IKK',
-                'Capaian_Kinerja',
-                'capaian_ikk'
-              ])
+              capaian_ikk: capaianIkk
             };
           })
-          .filter((r) => r.perangkat_daerah || r.program || toNum(r.pagu) > 0 || toNum(r.capaian_ikk) > 0);
+          .filter((r) => r._hasPayload && (r.perangkat_daerah || r.program));
 
         state.ikuIkd = (data.ikuIkd || [])
           .map((r) => ({
